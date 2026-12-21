@@ -11126,5 +11126,101 @@ html #invitationViewport[data-arch="3"] svg.ev-ico.ev-locked{filter:none}
 </style>
 <!-- ===== End enterprise UX safety layer ===== -->
 
+<!-- ===== Royal Emerald Premium Polish v1: visual-only, non-destructive overrides ===== -->
+<style id="royal-emerald-premium-polish">
+  :root {
+    --ewc-emerald: #063729;
+    --ewc-emerald-deep: #04281E;
+    --ewc-gold: #E5C158;
+    --ewc-gold-soft: #F8E7A4;
+    --ewc-ivory: #F8F6EE;
+    --ewc-surface-glass: rgba(255,255,255,.08);
+  }
+
+  /* Keep all event types inside the active invitation palette. */
+  #invitationViewport .ev-nikkah,
+  #invitationViewport .ev-mayo,
+  #invitationViewport .ev-mehndi,
+  #invitationViewport .ev-barat,
+  #invitationViewport .ev-valima,
+  #invitationViewport .ev-custom {
+    background: linear-gradient(145deg,
+      color-mix(in srgb, var(--bg-cream, #F8F6EE) 94%, var(--brand-gold, #E5C158)) 0%,
+      color-mix(in srgb, var(--bg-warm, #EDE9DD) 78%, var(--brand-gold, #E5C158)) 100%) !important;
+    color: var(--brand-maroon, #063729) !important;
+    border: 1.5px solid color-mix(in srgb, var(--brand-gold, #E5C158) 72%, transparent) !important;
+    box-shadow: 0 8px 22px rgba(4,40,30,.08), inset 0 1px 0 rgba(255,255,255,.7) !important;
+  }
+  #invitationViewport .ev-barat :is(h1,h2,h3,h4,p,span,div),
+  #invitationViewport .ev-barat :is(svg,i) { color: inherit; }
+
+  /* Luxury surfaces: rely on the app's active theme variables, not hard-coded pink. */
+  #customizerStudio,
+  #guestShareModal,
+  #rsvpViewerModal,
+  #adminPinModal,
+  #sbPortalGate,
+  #sbWorkspace,
+  #gaModal,
+  #wdModal {
+    accent-color: var(--brand-gold, #E5C158);
+  }
+  #customizerStudio :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea),
+  #guestShareModal :is(input,select,textarea),
+  #rsvpViewerModal :is(input,select,textarea),
+  #adminPinModal :is(input,select,textarea),
+  #sbPortalGate :is(input,select,textarea) {
+    max-width: 100%;
+    border-radius: 12px;
+    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+  }
+  #customizerStudio :is(input,select,textarea):focus-visible,
+  #guestShareModal :is(input,select,textarea):focus-visible,
+  #rsvpViewerModal :is(input,select,textarea):focus-visible,
+  #adminPinModal :is(input,select,textarea):focus-visible,
+  #sbPortalGate :is(input,select,textarea):focus-visible {
+    border-color: var(--brand-gold, #E5C158) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-gold, #E5C158) 24%, transparent) !important;
+  }
+
+  /* Consistent premium interaction without changing handlers or control visibility. */
+  #customizerStudio button,
+  #guestShareModal button,
+  #rsvpViewerModal button,
+  #adminPinModal button,
+  #sbPortalGate button,
+  #sbWorkspace button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #invitationViewport .themed-card,
+  #invitationViewport .event-stage-card {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* Reduce unnecessary decorative work on devices that explicitly request less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    #invitationViewport .petal,
+    #invitationViewport .glass-orb-1,
+    #invitationViewport .glass-orb-2,
+    #invitationViewport .glass-orb-3,
+    #invitationViewport .guest-chip-float,
+    #invitationViewport .guest-chip-shimmer::after,
+    #invitationViewport .event-sparkle,
+    #invitationViewport .svg-orbit-ring,
+    #invitationViewport .svg-pulse-core,
+    #invitationViewport .svg-float-item {
+      animation: none !important;
+    }
+  }
+  @media (max-width: 520px) {
+    #invitationViewport .event-stage-card { padding-block: clamp(14px, 4vw, 22px); }
+    #invitationViewport .themed-card { max-width: 100%; }
+    #customizerStudio, #guestShareModal, #rsvpViewerModal, #adminPinModal { max-width: 100vw; }
+  }
+</style>
+<!-- ===== End Royal Emerald Premium Polish v1 ===== -->
+
 </body>
 </html>
