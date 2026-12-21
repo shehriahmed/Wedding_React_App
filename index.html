@@ -711,6 +711,36 @@ body.kx-cm .kx-tech{display:none!important}
 #studioPanel-smart .border-maroon\/50{border-color:var(--border)!important}
 #studioPanel-smart .bg-cream\/40,#studioPanel-smart .bg-cream\/60{background:var(--bg)!important;color:var(--text)!important;border-color:var(--border)!important}
 </style>
+
+<style id="premium-release-v2">
+:root{--studio-emerald:#063729;--studio-emerald-deep:#04281E;--studio-gold:#E5C158;--studio-gold-soft:#F8E7A4}
+/* Never flash the embedded fallback card while saved/local/cloud configuration is being resolved. */
+body:not(.wedding-app-ready) #invitationViewport{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.wedding-app-ready #invitationViewport{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transition:opacity .18s ease}
+/* Premium invitation frame */
+#invitationViewport{isolation:isolate;contain:layout style;}
+#invitationViewport .ev-band{box-shadow:0 18px 44px rgba(4,40,30,.16),inset 0 1px 0 rgba(255,255,255,.65)}
+#invitationViewport .event-stage-card{border-color:var(--brand-gold,var(--studio-gold))!important;box-shadow:0 14px 32px rgba(4,40,30,.13),inset 0 1px 0 rgba(255,255,255,.65)!important}
+#invitationViewport button,#invitationViewport a,[role=button]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* Full studio polish — applies to Admin and Client Portal without changing their logic. */
+#customizerStudio{background:linear-gradient(155deg,#f9f8f2 0%,#eef4ef 48%,#f8f4e9 100%)!important;color:#183a2f!important}
+#customizerStudio .studio-panel,#customizerStudio .ap-card,#customizerStudio .kx-acc,#customizerStudio details{border-radius:20px!important;border:1px solid rgba(6,55,41,.15)!important;box-shadow:0 8px 26px rgba(4,40,30,.07)!important}
+#customizerStudio button:not(.text-white),#customizerStudio [role=button]{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+#customizerStudio button:active,#customizerStudio [role=button]:active{transform:scale(.985)}
+#customizerStudio input:not([type=checkbox]):not([type=radio]),#customizerStudio select,#customizerStudio textarea{border-radius:13px!important;border-color:rgba(6,55,41,.2)!important;background:rgba(255,255,255,.92)!important;color:#17392e!important;min-height:42px;box-sizing:border-box}
+#customizerStudio input:focus,#customizerStudio select:focus,#customizerStudio textarea:focus{outline:2px solid rgba(229,193,88,.62)!important;outline-offset:1px!important;box-shadow:0 0 0 4px rgba(229,193,88,.15)!important}
+#customizerStudio .bg-maroon,#customizerStudio .bg-rose-700,#customizerStudio .bg-rose-800{background-color:#063729!important}
+#customizerStudio .text-maroon,#customizerStudio .text-rose-800,#customizerStudio .text-rose-900{color:#063729!important}
+#customizerStudio .border-maroon,#customizerStudio .border-dustyPink{border-color:rgba(229,193,88,.8)!important}
+#customizerStudio .studio-panel .p-4,#customizerStudio .studio-panel .p-5{border-radius:17px}
+#premiumLanguageToggle{position:fixed;z-index:10050;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid rgba(229,193,88,.95);border-radius:999px;background:linear-gradient(135deg,#063729,#04281E);color:#F8E7A4;font:800 12px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 8px 24px rgba(4,40,30,.25),inset 0 1px 0 rgba(255,255,255,.16);cursor:pointer;backdrop-filter:blur(12px)}
+#premiumLanguageToggle:focus-visible{outline:3px solid #E5C158;outline-offset:3px}
+#premiumLanguageToggle .lang-dot{width:7px;height:7px;border-radius:50%;background:#E5C158;box-shadow:0 0 0 3px rgba(229,193,88,.15)}
+body.studio-open #premiumLanguageToggle{display:none}
+@media(max-width:480px){#premiumLanguageToggle{top:auto;bottom:max(16px,env(safe-area-inset-bottom));right:12px;padding:11px 14px}}
+@media(prefers-reduced-motion:reduce){#invitationViewport,#customizerStudio *{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+
 </head>
 <body class="flex flex-col items-stretch">
 
@@ -8705,6 +8735,9 @@ create policy "gw_del" on public.guest_wishes for delete to anon using (true);`;
         <h2>Digital Salami Ledger</h2>${t(['Guest', 'Amount', 'Method', 'Note', 'Thanked'], d.ledger.map((r) => [r.guest_name, pkr(r.amount), r.method || '', r.note || '', r.thanked ? 'Yes' : 'No']).concat([['TOTAL', pkr(d.total), '', '', '']]))}
         <h2>Guest Wishes</h2>${t(['Guest', 'Relation', 'Message'], d.wishes.map((r) => [r.guest_name, r.relation || '', r.message]))}
         <div class="ft">Prepared with love · ${esc(couple())}</div>
+
+
+
 </body></html>`);
       w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 500);
     } catch (e) { try { w.close(); } catch (x) {} toast('Could not build the summary'); }
@@ -11126,101 +11159,54 @@ html #invitationViewport[data-arch="3"] svg.ev-ico.ev-locked{filter:none}
 </style>
 <!-- ===== End enterprise UX safety layer ===== -->
 
-<!-- ===== Royal Emerald Premium Polish v1: visual-only, non-destructive overrides ===== -->
-<style id="royal-emerald-premium-polish">
-  :root {
-    --ewc-emerald: #063729;
-    --ewc-emerald-deep: #04281E;
-    --ewc-gold: #E5C158;
-    --ewc-gold-soft: #F8E7A4;
-    --ewc-ivory: #F8F6EE;
-    --ewc-surface-glass: rgba(255,255,255,.08);
-  }
-
-  /* Keep all event types inside the active invitation palette. */
-  #invitationViewport .ev-nikkah,
-  #invitationViewport .ev-mayo,
-  #invitationViewport .ev-mehndi,
-  #invitationViewport .ev-barat,
-  #invitationViewport .ev-valima,
-  #invitationViewport .ev-custom {
-    background: linear-gradient(145deg,
-      color-mix(in srgb, var(--bg-cream, #F8F6EE) 94%, var(--brand-gold, #E5C158)) 0%,
-      color-mix(in srgb, var(--bg-warm, #EDE9DD) 78%, var(--brand-gold, #E5C158)) 100%) !important;
-    color: var(--brand-maroon, #063729) !important;
-    border: 1.5px solid color-mix(in srgb, var(--brand-gold, #E5C158) 72%, transparent) !important;
-    box-shadow: 0 8px 22px rgba(4,40,30,.08), inset 0 1px 0 rgba(255,255,255,.7) !important;
-  }
-  #invitationViewport .ev-barat :is(h1,h2,h3,h4,p,span,div),
-  #invitationViewport .ev-barat :is(svg,i) { color: inherit; }
-
-  /* Luxury surfaces: rely on the app's active theme variables, not hard-coded pink. */
-  #customizerStudio,
-  #guestShareModal,
-  #rsvpViewerModal,
-  #adminPinModal,
-  #sbPortalGate,
-  #sbWorkspace,
-  #gaModal,
-  #wdModal {
-    accent-color: var(--brand-gold, #E5C158);
-  }
-  #customizerStudio :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea),
-  #guestShareModal :is(input,select,textarea),
-  #rsvpViewerModal :is(input,select,textarea),
-  #adminPinModal :is(input,select,textarea),
-  #sbPortalGate :is(input,select,textarea) {
-    max-width: 100%;
-    border-radius: 12px;
-    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
-  }
-  #customizerStudio :is(input,select,textarea):focus-visible,
-  #guestShareModal :is(input,select,textarea):focus-visible,
-  #rsvpViewerModal :is(input,select,textarea):focus-visible,
-  #adminPinModal :is(input,select,textarea):focus-visible,
-  #sbPortalGate :is(input,select,textarea):focus-visible {
-    border-color: var(--brand-gold, #E5C158) !important;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-gold, #E5C158) 24%, transparent) !important;
-  }
-
-  /* Consistent premium interaction without changing handlers or control visibility. */
-  #customizerStudio button,
-  #guestShareModal button,
-  #rsvpViewerModal button,
-  #adminPinModal button,
-  #sbPortalGate button,
-  #sbWorkspace button {
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-  #invitationViewport .themed-card,
-  #invitationViewport .event-stage-card {
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-
-  /* Reduce unnecessary decorative work on devices that explicitly request less motion. */
-  @media (prefers-reduced-motion: reduce) {
-    #invitationViewport .petal,
-    #invitationViewport .glass-orb-1,
-    #invitationViewport .glass-orb-2,
-    #invitationViewport .glass-orb-3,
-    #invitationViewport .guest-chip-float,
-    #invitationViewport .guest-chip-shimmer::after,
-    #invitationViewport .event-sparkle,
-    #invitationViewport .svg-orbit-ring,
-    #invitationViewport .svg-pulse-core,
-    #invitationViewport .svg-float-item {
-      animation: none !important;
-    }
-  }
-  @media (max-width: 520px) {
-    #invitationViewport .event-stage-card { padding-block: clamp(14px, 4vw, 22px); }
-    #invitationViewport .themed-card { max-width: 100%; }
-    #customizerStudio, #guestShareModal, #rsvpViewerModal, #adminPinModal { max-width: 100vw; }
-  }
-</style>
-<!-- ===== End Royal Emerald Premium Polish v1 ===== -->
+<script id="premium-release-v2-js">
+(function(){
+ 'use strict';
+ var KEY='wedding_invite_ui_language_v1';
+ var lang='en';
+ try{lang=localStorage.getItem(KEY)==='ur'?'ur':'en'}catch(e){}
+ var dictionary={
+  'Wedding Invitation':'شادی کا دعوت نامہ','With Allah’s blessings, you are warmly invited.':'اللہ کے فضل و کرم سے آپ کو مدعو کیا جاتا ہے۔',
+  'With Allah\'s blessings, you are warmly invited.':'اللہ کے فضل و کرم سے آپ کو مدعو کیا جاتا ہے۔','You are cordially invited':'آپ کو پُرخلوص دعوت دی جاتی ہے',
+  'Nikkah':'نکاح','Nikah':'نکاح','Mayo':'مایوں','Mehndi':'مہندی','Barat':'بارات','Baraat':'بارات','Valima':'ولیمہ',
+  'Date & Time':'تاریخ اور وقت','Venue':'مقام','Location':'مقام','Directions':'راستہ دیکھیں','View Map':'نقشہ دیکھیں',
+  'RSVP':'جوابِ دعوت','Confirm Attendance':'شرکت کی تصدیق کریں','Accept':'قبول ہے','Decline':'معذرت','Maybe':'شاید',
+  'Name':'نام','Your Name':'آپ کا نام','Full Name':'پورا نام','Phone':'فون نمبر','Message':'پیغام','Submit':'جمع کریں','Send':'بھیجیں','Close':'بند کریں',
+  'Tap to open your invitation':'دعوت نامہ کھولنے کے لیے ٹیپ کریں','Open Invitation':'دعوت نامہ کھولیں','Scroll to explore':'مزید دیکھنے کے لیے نیچے جائیں',
+  'Our Wedding':'ہماری شادی','Wedding Events':'شادی کی تقریبات','The Couple':'دولہا اور دلہن','With Best Compliments':'نیک تمناؤں کے ساتھ',
+  'Guest Wishes':'مہمانوں کی دعائیں','Send Your Wishes':'اپنی دعائیں بھیجیں','Share Invitation':'دعوت نامہ شیئر کریں','Share with Guest':'مہمان کے ساتھ شیئر کریں',
+  'Download Card':'کارڈ ڈاؤن لوڈ کریں','Play Welcome Greeting':'استقبالیہ پیغام سنیں','Welcome Greeting':'استقبالیہ پیغام',
+  'Enter your name':'اپنا نام درج کریں','Choose an option':'ایک انتخاب کریں','Event':'تقریب','Time':'وقت','Day':'دن'
+ };
+ var reverse={};Object.keys(dictionary).forEach(function(k){reverse[dictionary[k]]=k});
+ function translateText(t){var trim=t.trim();if(!trim)return t;var out=dictionary[trim]||trim; if(lang==='en')out=reverse[trim]||trim;return t.replace(trim,out)}
+ function applyLanguage(){
+  var root=document.getElementById('invitationViewport')||document.body;
+  root.setAttribute('lang',lang==='ur'?'ur':'en');root.setAttribute('dir',lang==='ur'?'rtl':'ltr');
+  root.classList.toggle('premium-urdu-mode',lang==='ur');
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var nodes=[],n;while((n=walker.nextNode()))nodes.push(n);
+  nodes.forEach(function(node){if(!node.__premiumOriginal)node.__premiumOriginal=node.nodeValue;var original=node.__premiumOriginal;var trimmed=original.trim();if(!trimmed)return;var translated=lang==='ur'?(dictionary[trimmed]||trimmed):(reverse[trimmed]||trimmed);node.nodeValue=original.replace(trimmed,translated)});
+  root.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label]').forEach(function(el){var attr=el.hasAttribute('placeholder')?'placeholder':'aria-label';if(!el.dataset.premiumOriginalAttr)el.dataset.premiumOriginalAttr=el.getAttribute(attr)||'';var original=el.dataset.premiumOriginalAttr;el.setAttribute(attr,lang==='ur'?(dictionary[original]||original):(reverse[original]||original))});
+  var b=document.getElementById('premiumLanguageToggle');if(b){b.setAttribute('aria-label',lang==='ur'?'Switch to English':'اردو میں دیکھیں');var label=b.querySelector('.lang-label');if(label)label.textContent=lang==='ur'?'English':'اردو';}
+ }
+ function addToggle(){if(document.getElementById('premiumLanguageToggle'))return;var b=document.createElement('button');b.id='premiumLanguageToggle';b.type='button';b.innerHTML='<span class="lang-dot" aria-hidden="true"></span><span class="lang-label">اردو</span>';b.addEventListener('click',function(){lang=lang==='en'?'ur':'en';try{localStorage.setItem(KEY,lang)}catch(e){}applyLanguage()});document.body.appendChild(b);}
+ function markReady(){
+  var vp=document.getElementById('invitationViewport');if(!vp)return;
+  var ready=false,timer=null;
+  function reveal(){if(ready)return;ready=true;document.body.classList.add('wedding-app-ready');applyLanguage();}
+  /* The original startup loads local/cloud settings before its first renderInvitation(). Reveal only after the real card DOM changes. */
+  var observer=new MutationObserver(function(){if(timer)clearTimeout(timer);timer=setTimeout(function(){
+    var hasRendered=vp.querySelector('#dispCelebrationEventsList .event-stage-card, #dispGroom1Name, #dispBride1Name, .hero-courtyard-bg');
+    if(hasRendered){observer.disconnect();reveal()}
+  },180)});
+  observer.observe(vp,{subtree:true,childList:true,characterData:true,attributes:true});
+  /* Defensive fallback: prevent a permanently hidden card if a browser has no detectable render mutations. */
+  setTimeout(function(){if(!ready){observer.disconnect();reveal()}},12000);
+ }
+ function init(){addToggle();markReady();applyLanguage();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
 
 </body>
 </html>
