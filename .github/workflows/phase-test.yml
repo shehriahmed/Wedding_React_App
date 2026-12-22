@@ -1,20 +1,38 @@
+```yaml
+name: Phase Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - phase-7-15-7-16-test
+    paths:
+      - 'wedding-invitation-studio-premium-experience-2-phase7-16-couple2-react-name-inputs.zip'
+      - '.github/workflows/phase-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout testing branch
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Verify Phase ZIP exists
+      - name: Verify project ZIP
         run: test -f wedding-invitation-studio-premium-experience-2-phase7-16-couple2-react-name-inputs.zip
 
       - name: Extract project ZIP
         run: unzip -q wedding-invitation-studio-premium-experience-2-phase7-16-couple2-react-name-inputs.zip -d phase-project
 
-      - name: Locate project root
+      - name: Verify project root
         run: test -f phase-project/p714/project/package.json
 
       - name: Install dependencies
@@ -28,3 +46,4 @@
       - name: Build production bundle
         working-directory: phase-project/p714/project
         run: npm run build
+```
