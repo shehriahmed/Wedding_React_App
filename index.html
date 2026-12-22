@@ -1571,7 +1571,7 @@ body.studio-open #premiumLanguageToggle{display:none}
       </button>
       <button type="button" onclick="switchStudioTab('github')" id="studioTab-github" class="studio-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-maroon border border-dustyPink/60 whitespace-nowrap cursor-pointer">4. Export for GitHub</button>
       <button type="button" onclick="switchStudioTab('cloud')" id="studioTab-cloud" class="studio-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-maroon border border-dustyPink/60 whitespace-nowrap cursor-pointer">5. Client Access &amp; Features</button>
-      <button type="button" onclick="switchStudioTab('design')" id="studioTab-design" class="studio-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-maroon border border-dustyPink/60 whitespace-nowrap cursor-pointer">6. Cover &amp; Theme Studio</button>
+      <button type="button" onclick="switchStudioTab('design')" id="studioTab-design" class="studio-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-maroon border border-dustyPink/60 whitespace-nowrap cursor-pointer">6. Card Design</button>
       <button type="button" onclick="switchStudioTab('smart')" id="studioTab-smart" class="studio-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-maroon border border-dustyPink/60 whitespace-nowrap cursor-pointer">7. Smart Features</button>
       <button type="button" onclick="switchStudioTab('adaptive')" id="studioTab-adaptive" class="studio-tab px-4 py-2 rounded-full text-xs font-semibold bg-white text-maroon border border-dustyPink/60 whitespace-nowrap cursor-pointer">8. Adaptive Premium UI</button>
     </nav>
@@ -1953,22 +1953,27 @@ body.studio-open #premiumLanguageToggle{display:none}
         <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/90 border-2 border-gold space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-sm text-maroon">&#127912; Design, Cover &amp; Theme Studio</h3>
-              <p class="text-[11px] text-maroon/80 mt-0.5">One tap re-styles the opening cover, event layout and theme. Names, events, host email, audio, gallery, Thank-You and RSVP stay exactly as they are.</p>
+              <h3 class="font-bold text-sm text-maroon">&#127912; Card Design Studio</h3>
+              <p class="text-[11px] text-maroon/80 mt-0.5">Choose a complete card design, preview it with your own invitation details, then apply and save only when you are happy with the result.</p>
             </div>
             <span id="cvsScope" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-700 text-white">My personal card</span>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="cvRemix()" class="px-4 py-2.5 rounded-xl bg-white border border-maroon/50 text-maroon font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"><span>&#127922; Randomize / Remix Look</span></button>
-            <button type="button" onclick="cvApplySave()" class="px-4 py-2.5 rounded-xl bg-maroon hover:bg-maroonDark text-cream font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"><span>&#10004; 1-Click Apply &amp; Save</span></button>
+            <button type="button" onclick="cvRemix()" class="px-4 py-2.5 rounded-xl bg-white border border-maroon/50 text-maroon font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"><span>&#127922; Remix Designs</span></button>
+            <button type="button" onclick="cvApplySave()" class="px-4 py-2.5 rounded-xl bg-maroon hover:bg-maroonDark text-cream font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"><span>&#10004; Apply &amp; Save Selected Design</span></button>
             <button type="button" onclick="cvPreviewOpen()" class="px-4 py-2.5 rounded-xl bg-white border border-maroon/50 text-maroon font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"><span>&#9654; Preview Opening</span></button>
           </div>
-          <p id="cvsStatus" class="text-[11px] font-semibold text-maroon/70" aria-live="polite">Pick a cover, layout and theme &mdash; then tap Apply &amp; Save.</p>
+          <p id="cvsStatus" class="text-[11px] font-semibold text-maroon/70" aria-live="polite">Select a trending design to preview your complete card here. Your current card will not be changed until you press Apply &amp; Save.</p>
+        </div>
+        <div class="p-4 sm:p-5 rounded-2xl bg-white border-2 border-gold/70 space-y-3" id="cardDesignPreviewPanel">
+          <div class="flex flex-wrap items-start justify-between gap-2"><div><h3 class="font-bold text-sm text-maroon">Live Card Preview</h3><p class="text-[10.5px] text-maroon/75 mt-1">Preview uses your saved names and event details. Choose a design below to compare the full invitation before applying it.</p></div><span id="cvPreviewBadge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[10px]">Current card</span></div>
+          <div id="cvFullPreviewWrap" class="rounded-2xl overflow-hidden border border-gold/40 bg-stone-100" style="height:min(72vh,680px);min-height:420px"><iframe id="cvFullPreviewFrame" title="Full wedding card design preview" style="display:block;width:100%;height:100%;border:0;background:#f7f1e8" loading="eager" sandbox="allow-same-origin"></iframe></div>
+          <p class="text-[10px] text-maroon/70">This is a visual preview. RSVP and share actions are not activated inside the preview frame.</p>
         </div>
         <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50 border-2 border-gold/70 space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2"><div><h3 class="font-bold text-sm text-maroon">&#10024; Trending Wedding Card Designs</h3><p class="text-[10.5px] text-maroon/75 mt-1">Ready-made complete looks — each changes the cover reveal, inner event layout, palette and typography together. Your names, event details, RSVP, audio and guest links stay untouched.</p></div><span class="px-2.5 py-1 rounded-full bg-maroon text-cream font-bold text-[10px]">8 signature looks</span></div>
           <div id="cvsTrending" class="trend-grid" aria-label="Trending wedding card design presets"></div>
-          <p class="text-[10px] text-maroon/70">Choose a look to preview it live, then press <strong>1-Click Apply &amp; Save</strong> above to save/sync it for this workspace.</p>
+          <p class="text-[10px] text-maroon/70">Choose a look to update the full preview above. Your live invitation stays unchanged until you press <strong>Apply &amp; Save Selected Design</strong>.</p>
         </div>
         <div class="p-4 sm:p-5 rounded-2xl bg-white border border-dustyPink/60 space-y-3"><h3 class="font-bold text-sm text-maroon">1. Cover &amp; Opening Style <span class="font-normal text-maroon/60">(10)</span></h3><p class="text-[10.5px] text-maroon/70">Tap a tile to select. Tap &#9654; on a tile to watch its opening animation.</p><div id="cvsCovers" class="cvs-grid"></div></div>
         <div class="p-4 sm:p-5 rounded-2xl bg-white border border-dustyPink/60 space-y-3"><h3 class="font-bold text-sm text-maroon">2. Inner Event Layout <span class="font-normal text-maroon/60">(5)</span></h3><div id="cvsLayouts" class="cvs-grid"></div></div>
@@ -5504,7 +5509,7 @@ body.studio-open #premiumLanguageToggle{display:none}
 
       if (tab === 'cloud') { try { sbPopulateCloudUi(); sbRefreshClientList(true); } catch (e) {} }
       if (tab === 'smart') { try { kxRenderStudio(); } catch (e) {} }
-      if (tab === 'design') { try { cvRenderStudio(); } catch (e) {} }
+      if (tab === 'design') { try { cvRenderStudio(); if (window.cvRefreshFullPreview) window.cvRefreshFullPreview(); } catch (e) {} }
       if (tab === 'whatsapp') { try { sbLoadRsvps(); } catch (e) {} }
       const scrollBody = document.getElementById('studioScrollBody');
       if (scrollBody) scrollBody.scrollTop = 0;
@@ -8139,7 +8144,7 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     if (trendRoot) {
       trendRoot.innerHTML = TRENDING_PRESETS.map((p) => {
         const t = CARD_THEMES['tp-' + p.theme];
-        const selected = appConfig.coverStyle === p.cover && appConfig.eventLayout === p.layout && appConfig.themePreset === p.theme;
+        const selected = (pendingTrendingPreset ? pendingTrendingPreset.id === p.id : (appConfig.coverStyle === p.cover && appConfig.eventLayout === p.layout && appConfig.themePreset === p.theme));
         const swatch = t ? t.swatch : 'linear-gradient(135deg,#063729,#E5C158)';
         const accent = t ? t.brandGold : '#E5C158';
         return `<button type="button" class="trend-card ${selected ? 'on' : ''}" onclick="cvPickTrending('${p.id}')" aria-pressed="${selected ? 'true' : 'false'}" title="Preview ${esc(p.name)} design">
@@ -8165,21 +8170,49 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     render();
     const s = $('cvsStatus'); if (s) s.textContent = 'Selected — tap “Apply & Save” to keep it for: ' + scopeText();
   };
+  let pendingTrendingPreset = null;
+  function applyThemeToConfigWithoutSaving(key) {
+    const t = CARD_THEMES[key]; if (!t) return;
+    appConfig.themeKey = key;
+    ['layoutType','headingFont','bodyFont','cardRadius','envPrimary','envSecondary','envLining','bgCream','bgWarm','brandMaroon','brandMaroonDark','brandGold','brandGoldLight','cardSurface','cardBorder','glassBlur','auraOpacity','heroBg'].forEach((k) => { if (t[k] !== undefined) appConfig[k] = t[k]; });
+  }
+  function makeFullCardPreview() {
+    const frame = $('cvFullPreviewFrame'), viewport = $('invitationViewport');
+    if (!frame || !viewport) return;
+    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"],style')).map((el) => el.outerHTML).join('\n');
+    const bodyClass = document.body.className;
+    const bodyStyle = document.body.getAttribute('style') || '';
+    const rootStyle = document.documentElement.getAttribute('style') || '';
+    const clone = viewport.cloneNode(true);
+    clone.style.cssText += ';display:flex!important;position:relative!important;width:100%!important;max-width:100%!important;height:100%!important;min-height:100%!important;max-height:none!important;overflow:auto!important;opacity:1!important;visibility:visible!important;';
+    clone.querySelectorAll('button,a,[role="button"]').forEach((el) => { el.style.pointerEvents = 'none'; });
+    frame.srcdoc = '<!doctype html><html style="' + rootStyle.replace(/"/g,'&quot;') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + styles + '<style>html,body{margin:0!important;padding:0!important;width:100%;height:100%;overflow:auto!important;background:#f7f1e8}body{display:block!important}#invitationViewport{height:100%!important;min-height:100%!important;max-height:none!important;overflow:auto!important;opacity:1!important;visibility:visible!important;transform:none!important}#weddingBootLoader{display:none!important}*{scrollbar-width:thin}</style></head><body class="' + bodyClass.replace(/"/g,'&quot;') + '" style="' + bodyStyle.replace(/"/g,'&quot;') + '"><div style="--preview-root-style:1;display:block;min-height:100%;" id="previewRoot">' + clone.outerHTML + '</div></body></html>';
+  }
+  function previewTrendingPreset(preset) {
+    const saved = JSON.parse(JSON.stringify(appConfig));
+    try {
+      appConfig.coverStyle = preset.cover; appConfig.eventLayout = preset.layout; appConfig.themePreset = preset.theme;
+      applyThemeToConfigWithoutSaving('tp-' + preset.theme);
+      lastSig = '';
+      if (typeof renderInvitation === 'function') renderInvitation();
+      cvApply(); cvApplyEvents();
+      makeFullCardPreview();
+    } catch (e) { console.warn('Card design preview', e); }
+    finally {
+      Object.keys(appConfig).forEach((k) => { if (!(k in saved)) delete appConfig[k]; });
+      Object.assign(appConfig, saved); lastSig = '';
+      try { if (typeof renderInvitation === 'function') renderInvitation(); cvApply(); cvApplyEvents(); } catch (e) {}
+    }
+  }
   window.cvPickTrending = function (id) {
     const preset = TRENDING_PRESETS.find((p) => p.id === id);
     if (!preset) return;
-    appConfig.coverStyle = preset.cover;
-    appConfig.eventLayout = preset.layout;
-    appConfig.themePreset = preset.theme;
-    /* Apply the complete preset to the real invitation renderer as well as cover/layout controls. */
-    selectCardTheme('tp-' + preset.theme);
-    lastSig = '';
-    try { if (typeof renderInvitation === 'function') renderInvitation(); cvApply(); cvApplyEvents(); if (typeof initScratchCanvas === 'function') initScratchCanvas(); if (typeof createFloatingPetals === 'function') createFloatingPetals(); }
-    catch (e) { console.warn('Trending design preview', e); }
-    touch();
+    pendingTrendingPreset = preset;
+    previewTrendingPreset(preset);
     render();
+    const badge = $('cvPreviewBadge'); if (badge) badge.textContent = 'Previewing: ' + preset.name;
     const status = $('cvsStatus');
-    if (status) status.textContent = 'Previewing ' + preset.name + ' — press “1-Click Apply & Save” to save/sync this complete look.';
+    if (status) status.textContent = 'Previewing ' + preset.name + ' with your invitation details. Nothing has been saved or changed yet — press “Apply & Save Selected Design” to commit it.';
   };
   window.cvPlayThumb = function (id, btn) {
     const el = btn.parentNode.querySelector('.cv-root'); if (!el) return;
@@ -8187,7 +8220,15 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     setTimeout(() => el.classList.remove('cv-open'), 3200);
   };
   window.cvApplySave = async function () {
-    const s = $('cvsStatus'); touch();
+    const s = $('cvsStatus');
+    if (pendingTrendingPreset) {
+      const p = pendingTrendingPreset;
+      appConfig.coverStyle = p.cover; appConfig.eventLayout = p.layout; appConfig.themePreset = p.theme;
+      selectCardTheme('tp-' + p.theme);
+      lastSig = '';
+      try { if (typeof renderInvitation === 'function') renderInvitation(); cvApply(); cvApplyEvents(); if (typeof initScratchCanvas === 'function') initScratchCanvas(); if (typeof createFloatingPetals === 'function') createFloatingPetals(); } catch (e) { console.warn('Apply card design', e); }
+    }
+    touch();
     try { if (typeof renderInvitation === 'function') renderInvitation(); cvApply(); cvApplyEvents(); persistConfigSilently(); } catch (e) {}
     let msg = 'Saved to ' + scopeText() + ' ✓';
     try {
@@ -8196,16 +8237,12 @@ ${lab('RSVP Host')}${hostBlock}${wish}
         msg = ok ? 'Saved to ' + scopeText() + ' & synced to cloud ✓' : 'Saved locally — set Client ID & PIN in “5. Clients & Cloud Access”, then Save Client to Cloud.';
       }
     } catch (e) {}
-    if (s) s.textContent = msg; try { showToast(msg); } catch (e) {}
+    if (s) s.textContent = msg; const badge = $('cvPreviewBadge'); if (badge && pendingTrendingPreset) badge.textContent = 'Applied: ' + pendingTrendingPreset.name; try { showToast(msg); } catch (e) {}
   };
   window.cvRemix = function () {
-    const rnd = (a) => a[Math.floor(Math.random() * a.length)];
-    const others = THEME_IDS.filter((t) => t !== appConfig.themePreset);
-    const t = rnd(others), m = MIX[t];
-    const cs = m.c.filter((c) => c !== appConfig.coverStyle), ls = m.l.filter((l) => l !== appConfig.eventLayout);
-    appConfig.coverStyle = rnd(cs.length ? cs : m.c); appConfig.eventLayout = rnd(ls.length ? ls : m.l); appConfig.themePreset = t;
-    selectCardTheme('tp-' + t); lastSig = ''; cvApply(); touch(); render();
-    const s = $('cvsStatus'); if (s) s.textContent = 'Remixed: ' + CARD_THEMES['tp-' + t].label + ' + ' + appConfig.coverStyle + ' + ' + appConfig.eventLayout + ' — tap Apply & Save to keep.';
+    const candidates = TRENDING_PRESETS.filter((p) => !pendingTrendingPreset || p.id !== pendingTrendingPreset.id);
+    const preset = candidates[Math.floor(Math.random() * candidates.length)] || TRENDING_PRESETS[0];
+    window.cvPickTrending(preset.id);
   };
   window.cvPreviewOpen = function () {
     try { closeCustomizerStudio(); } catch (e) {}
@@ -8213,6 +8250,7 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     try { showToast('Tap the cover to preview its opening. Reopen Studio from the admin bar.'); } catch (e) {}
   };
   window.cvRenderStudio = render;
+  window.cvRefreshFullPreview = function () { if (!pendingTrendingPreset) makeFullCardPreview(); };
   window.cvApply = cvApply;
 
   const boot = () => { bindObservers(); try { cvApply(); } catch (e) {} };
