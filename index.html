@@ -769,6 +769,17 @@ body.studio-open #premiumLanguageToggle{display:none}
 #studioPanel-design #cardDesignPreviewPanel{order:2}
 #studioPanel-design #cvsTrending .trend-card{cursor:pointer}
 #studioPanel-design #cvsTrending .trend-card:focus-visible{outline:3px solid #173f32;outline-offset:3px}
+/* Premium gallery: each tile renders its real cover component, not a generic illustration. */
+.trend-preview{height:176px!important;position:relative!important;isolation:isolate!important;overflow:hidden!important;padding:0!important;border-radius:13px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 8px 18px rgba(13,30,23,.12)!important}
+.trend-preview:before{z-index:4!important;inset:6px!important;border-radius:10px!important;pointer-events:none!important}
+.trend-mini{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;container-type:size!important;transform:none!important;pointer-events:none!important}
+.trend-mini .cv-h{font-size:7px!important}
+.trend-card{padding:11px!important;gap:9px!important;border-radius:18px!important}
+.trend-card-name{font-size:13px!important;font-weight:800!important;letter-spacing:-.01em!important}
+.trend-card-meta{font-size:10.5px!important;line-height:1.4!important;min-height:29px!important}
+.trend-card-action{display:flex!important;align-items:center!important;justify-content:center!important;border-radius:10px!important;padding:7px 9px!important;background:rgba(6,55,41,.07)!important;font-size:10px!important;font-weight:800!important;letter-spacing:.02em!important}
+.trend-card.on .trend-card-action{background:#063729!important;color:#fff8df!important}
+@media(max-width:480px){.trend-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.trend-preview{height:148px!important}.trend-card{padding:8px!important}.trend-card-meta{font-size:10px!important}}
 .trend-preview{height:150px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:11px;overflow:hidden;position:relative;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
 .trend-preview:before{content:"";position:absolute;inset:7px;border:1px solid rgba(255,255,255,.48);border-radius:inherit;pointer-events:none}
 .trend-paper{width:82%;height:91%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 6px;background:rgba(255,252,241,.93);color:#35251b;box-shadow:0 7px 18px rgba(0,0,0,.18);border:1px solid rgba(212,175,55,.8);font-family:Georgia,serif}
@@ -1972,7 +1983,7 @@ body.studio-open #premiumLanguageToggle{display:none}
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-bold text-sm text-maroon">&#127912; Card Design Studio</h3>
-              <p class="text-[11px] text-maroon/80 mt-0.5">ONE PLACE FOR ALL DESIGN CHOICES: select a complete design below, inspect the live preview, then Apply & Save. Do not use separate cover, layout or theme selectors.</p>
+              <p class="text-[11px] text-maroon/80 mt-0.5">Choose one complete design below. The gallery shows its actual cover treatment; the full preview below uses your wedding details. Apply & Save commits that same design to the guest invitation.</p>
             </div>
             <span id="cvsScope" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-700 text-white">My personal card</span>
           </div>
@@ -8167,10 +8178,12 @@ ${lab('RSVP Host')}${hostBlock}${wish}
         const swatch = t ? t.swatch : 'linear-gradient(135deg,#063729,#E5C158)';
         const accent = t ? t.brandGold : '#E5C158';
         return `<button type="button" class="trend-card ${selected ? 'on' : ''}" onclick="cvPickTrending('${p.id}')" aria-pressed="${selected ? 'true' : 'false'}" title="Preview ${esc(p.name)} design">
-          <span class="trend-preview" style="background:${swatch};--trend-accent:${accent}"><span class="trend-paper" style="border-radius:${p.layout === 'arch-frames' ? '48% 48% 7px 7px / 28% 28% 7px 7px' : p.layout === 'editorial-grid' ? '2px' : p.layout === 'glass-tabs' ? '14px' : '5px'}"><b>THE WEDDING</b><i>Invitation</i><b style="font-size:12px">A &amp; B</b><span></span><i style="font-size:7px">With love &amp; blessings</i></span></span>
+          <span class="trend-preview" style="background:${swatch};--trend-accent:${accent};--brand-gold:${accent};--brand-gold-light:${t && t.brandGoldLight || '#F8E7A4'};--brand-maroon:${t && t.brandMaroon || '#063729'};--brand-maroon-dark:${t && t.brandMaroonDark || '#04281E'};--env-primary:${t && t.envPrimary || '#0A4938'};--env-secondary:${t && t.envSecondary || '#063729'};--env-lining:${t && t.envLining || '#04281E'};--bg-cream:${t && t.bgCream || '#F8F6EE'};--bg-warm:${t && t.bgWarm || '#EDE9DD'};--card-surface:${t && t.cardSurface || '#FCFBF6'};--heading-font:${t && t.headingFont || "'Cinzel',serif"};--body-font:${t && t.bodyFont || "'Cormorant Garamond',serif"}"><span class="trend-mini cv-root" data-trend-cover="${p.cover}"></span></span>
           <span class="trend-card-name">${esc(p.name)}</span><span class="trend-card-meta">${esc(p.note)}</span><span class="trend-card-action">${selected ? '✓ Selected look' : 'Preview this look'}</span>
         </button>`;
       }).join('');
+      /* Real cover-builder thumbnails: gallery cards now show the actual selected cover treatment, not a generic mock card. */
+      trendRoot.querySelectorAll('[data-trend-cover]').forEach((el) => mount(el, el.getAttribute('data-trend-cover'), false));
     }
     cv.innerHTML = COVERS.map(([id, label, desc, code]) => {
       const thumb = code ? '<div class="cvt"><div class="cvt-in"><div class="cv-root cv-' + code + '" data-cvt="' + id + '"></div></div><button type="button" class="cvt-play" onclick="event.stopPropagation();cvPlayThumb(\'' + id + '\',this)" aria-label="Play opening">▶</button></div>'
