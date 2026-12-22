@@ -733,11 +733,14 @@ body.wedding-app-ready #invitationViewport{opacity:1!important;visibility:visibl
 #customizerStudio .text-maroon,#customizerStudio .text-rose-800,#customizerStudio .text-rose-900{color:#063729!important}
 #customizerStudio .border-maroon,#customizerStudio .border-dustyPink{border-color:rgba(229,193,88,.8)!important}
 #customizerStudio .studio-panel .p-4,#customizerStudio .studio-panel .p-5{border-radius:17px}
-#premiumLanguageToggle{position:fixed;z-index:10050;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid rgba(229,193,88,.95);border-radius:999px;background:linear-gradient(135deg,#063729,#04281E);color:#F8E7A4;font:800 12px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 8px 24px rgba(4,40,30,.25),inset 0 1px 0 rgba(255,255,255,.16);cursor:pointer;backdrop-filter:blur(12px)}
+#premiumLanguageToggle{position:fixed;z-index:10050;left:max(12px,env(safe-area-inset-left));right:auto;top:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid rgba(229,193,88,.95);border-radius:999px;background:linear-gradient(135deg,#063729,#04281E);color:#F8E7A4;font:800 12px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 8px 24px rgba(4,40,30,.25),inset 0 1px 0 rgba(255,255,255,.16);cursor:pointer;backdrop-filter:blur(12px)}
 #premiumLanguageToggle:focus-visible{outline:3px solid #E5C158;outline-offset:3px}
 #premiumLanguageToggle .lang-dot{width:7px;height:7px;border-radius:50%;background:#E5C158;box-shadow:0 0 0 3px rgba(229,193,88,.15)}
 body.studio-open #premiumLanguageToggle{display:none}
-@media(max-width:480px){#premiumLanguageToggle{top:auto;bottom:max(16px,env(safe-area-inset-bottom));right:12px;padding:11px 14px}}
+@media(max-width:480px){#premiumLanguageToggle{left:max(12px,env(safe-area-inset-left));right:auto;top:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));padding:10px 12px}}
+/* Keep language control bottom-left, just above the existing guest-share button. */
+#guestShareBtn{z-index:10040!important}
+@media(max-width:360px){#premiumLanguageToggle{padding:9px 10px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){#invitationViewport,#customizerStudio *{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 
@@ -7724,10 +7727,27 @@ ${lab('RSVP Host')}${hostBlock}${wish}
   };
 
   /* ---------- RSVP status card (guest, after submit) ---------- */
-  const RKEY=()=>'fp_rsvp_'+(clientId!=='default'?clientId+'|':'')+guestParam().toLowerCase()+'|'+location.pathname;
+  // Keep the guest RSVP marker stable when the same invitation is opened from a
+  // different route/path (for example, an older standalone guest link).
+  const RKEY=()=>'fp_rsvp_'+(clientId!=='default'?clientId+'|':'')+guestParam().toLowerCase();
+  const LEGACY_RKEY=()=>'fp_rsvp_'+(clientId!=='default'?clientId+'|':'')+guestParam().toLowerCase()+'|'+location.pathname;
+  function normalizeGuestName(value){return String(value||'').normalize('NFKC').toLowerCase().replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');}
   function myRsvp(){
     if(!isGuest())return null;
-    try{const id=localStorage.getItem(RKEY());return id&&typeof rsvpRecords!=='undefined'?(rsvpRecords.find(r=>r.id===id)||null):null;}catch(e){return null;}
+    try{
+      const records=typeof rsvpRecords!=='undefined'&&Array.isArray(rsvpRecords)?rsvpRecords:[];
+      let id=localStorage.getItem(RKEY());
+      if(!id)id=localStorage.getItem(LEGACY_RKEY());
+      let found=id?records.find(r=>String(r.id)===String(id)):null;
+      // Recover previous submissions saved by the standalone version when its
+      // path-based marker differs, using an exact normalized guest-name match.
+      if(!found){
+        const target=normalizeGuestName(guestParam());
+        if(target)found=records.find(r=>normalizeGuestName(r.fullName)===target)||null;
+        if(found&&found.id)localStorage.setItem(RKEY(),String(found.id));
+      }
+      return found||null;
+    }catch(e){return null;}
   }
   const origSubmit=window.handleRsvpConfirmSubmit;
   window.handleRsvpConfirmSubmit=function(e){
