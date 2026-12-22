@@ -4626,7 +4626,7 @@ body.studio-open #premiumLanguageToggle{display:none}
       reconcileScratchWithTarget(appConfig);
       const root = document.documentElement;
       const viewport = document.getElementById('invitationViewport');
-      if (viewport) viewport.setAttribute('data-layout', appConfig.layoutType || 'classic');
+      if (viewport) { viewport.setAttribute('data-layout', appConfig.layoutType || 'classic'); viewport.setAttribute('data-design-preset', appConfig.designPresetId || appConfig.themePreset || 'current'); }
 
       root.style.setProperty('--env-primary', appConfig.envPrimary || '#D4A3A8');
       root.style.setProperty('--env-secondary', appConfig.envSecondary || '#C99398');
@@ -8088,6 +8088,7 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     const stage = $('envelopeStage'); if (!stage || typeof appConfig === 'undefined') return;
     let st = appConfig.coverStyle; if (!(st in COVER_CODE)) st = 'royal-envelope';
     stage.setAttribute('data-cover', st);
+    stage.setAttribute('data-design-preset', appConfig.designPresetId || appConfig.themePreset || 'current');
     let layer = $('cvLayer');
     if (!layer) {
       layer = document.createElement('div'); layer.id = 'cvLayer'; layer.className = 'cv-root';
@@ -8104,6 +8105,7 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     const list = $('dispCelebrationEventsList'); if (!list || typeof appConfig === 'undefined') return;
     let ly = appConfig.eventLayout; if (LAYOUT_IDS.indexOf(ly) < 0) ly = 'ornate-cards';
     list.setAttribute('data-ev-layout', ly);
+    list.setAttribute('data-design-preset', appConfig.designPresetId || appConfig.themePreset || 'current');
     const old = list.querySelector(':scope > .cv-tabs'); if (old) old.remove();
     const cards = Array.prototype.slice.call(list.querySelectorAll(':scope > .event-stage-card'));
     cards.forEach((c) => { c.classList.remove('cv-on'); const o = c.querySelector(':scope > .cv-dot'); if (o) o.remove(); if (ly === 'vertical-timeline') { const i = document.createElement('i'); i.className = 'cv-dot'; c.appendChild(i); } });
@@ -8212,16 +8214,18 @@ ${lab('RSVP Host')}${hostBlock}${wish}
       const tokenViewport = copyTokens(viewport);
       const stage = $('envelopeStage');
       const tokenStage = copyTokens(stage);
+      const rootAttrs = Array.from(document.documentElement.attributes).filter(a => a.name !== 'class' && a.name !== 'style').map(a => a.name + '="' + String(a.value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;') + '"').join(' ');
+      const bodyAttrs = Array.from(document.body.attributes).filter(a => a.name !== 'style' && a.name !== 'class').map(a => a.name + '="' + String(a.value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;') + '"').join(' ');
       const rootStyle = tokenRoot ? ':root{' + tokenRoot + '}' : '';
       const bodyStyle = tokenBody ? 'body{' + tokenBody + '}' : '';
       const viewportStyle = tokenViewport ? '#invitationViewport{' + tokenViewport + '}' : '';
       const stageStyle = tokenStage ? '#envelopeStage{' + tokenStage + '}' : '';
-      const src = '<!doctype html><html class="wedding-app-ready" style="height:auto!important;min-height:100%;"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><base href="' + location.href.replace(/"/g,'&quot;') + '">' + styles + '<style>' +
+      const src = '<!doctype html><html ' + rootAttrs + ' class="wedding-app-ready" style="height:auto!important;min-height:100%;"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><base href="' + location.href.replace(/"/g,'&quot;') + '">' + styles + '<style>' +
         rootStyle + bodyStyle + viewportStyle + stageStyle +
         'html,body{margin:0!important;padding:0!important;width:100%!important;height:auto!important;min-height:100%!important;overflow:auto!important;background:#f7f1e8!important;display:block!important;}' +
         'body{box-sizing:border-box!important;padding:12px!important;}#invitationViewport{display:flex!important;position:relative!important;box-sizing:border-box!important;width:min(100%,520px)!important;max-width:520px!important;height:auto!important;min-height:calc(100vh - 24px)!important;max-height:none!important;margin:0 auto!important;overflow:visible!important;opacity:1!important;visibility:visible!important;transform:none!important;}' +
         '#previewRoot{display:block!important;width:100%!important;min-height:100%!important;height:auto!important;overflow:visible!important;}#envelopeStage{width:100%!important;max-width:520px!important;margin-left:auto!important;margin-right:auto!important;transform:none!important;}#cvLayer{max-width:100%!important;}#weddingBootLoader{display:none!important}#customizerStudio,#adminFloatingBar{display:none!important}*{scrollbar-width:thin!important;}' +
-        '</style></head><body class="wedding-app-ready" style="margin:0!important;padding:12px!important;display:block!important;background:#f7f1e8!important;"><div id="previewRoot" style="display:block!important;width:100%!important;min-height:100%!important;height:auto!important;">' + clone.outerHTML + '</div></body></html>';
+        '</style></head><body ' + bodyAttrs + ' class="wedding-app-ready" style="margin:0!important;padding:12px!important;display:block!important;background:#f7f1e8!important;"><div id="previewRoot" style="display:block!important;width:100%!important;min-height:100%!important;height:auto!important;">' + clone.outerHTML + '</div></body></html>';
       frame.onload = function(){
         try {
           const d=frame.contentDocument;
@@ -8253,6 +8257,7 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     appConfig.coverStyle = preset.cover;
     appConfig.eventLayout = preset.layout;
     appConfig.themePreset = preset.theme;
+    appConfig.designPresetId = preset.id;
     appConfig.themeKey = 'tp-' + preset.theme;
     ['layoutType','headingFont','bodyFont','cardRadius','envPrimary','envSecondary','envLining','bgCream','bgWarm','brandMaroon','brandMaroonDark','brandGold','brandGoldLight','cardSurface','cardBorder','glassBlur','auraOpacity','heroBg'].forEach((key) => {
       if (theme[key] !== undefined) appConfig[key] = theme[key];
@@ -8284,6 +8289,9 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     const preset = TRENDING_PRESETS.find((p) => p.id === id);
     if (!preset) return;
     pendingTrendingPreset = preset;
+    cvPreviewIsOpen = false;
+    const previewModeButton = document.querySelector('[onclick="cvPreviewOpen()"]');
+    if (previewModeButton) previewModeButton.innerHTML = '<span>▶ Preview Opening</span>';
     const status = $('cvsStatus');
     if (status) status.textContent = 'Building full-card preview for ' + preset.name + '…';
     const badge = $('cvPreviewBadge'); if (badge) badge.textContent = 'Preparing: ' + preset.name;
@@ -8343,10 +8351,25 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     const preset = candidates[Math.floor(Math.random() * candidates.length)] || TRENDING_PRESETS[0];
     window.cvPickTrending(preset.id);
   };
+  let cvPreviewIsOpen = false;
   window.cvPreviewOpen = function () {
-    try { closeCustomizerStudio(); } catch (e) {}
-    try { closeEnvelope(); } catch (e) {}
-    try { showToast('Tap the cover to preview its opening. Reopen Studio from the admin bar.'); } catch (e) {}
+    const frame = $('cvFullPreviewFrame');
+    const status = $('cvsStatus');
+    try {
+      const d = frame && frame.contentDocument;
+      const stage = d && d.getElementById('envelopeStage');
+      if (!d || !stage) { if (status) status.textContent = 'Preview is still building. Select the design again in a moment.'; return; }
+      cvPreviewIsOpen = !cvPreviewIsOpen;
+      stage.classList.toggle('opening', cvPreviewIsOpen);
+      stage.classList.toggle('sliding', cvPreviewIsOpen);
+      stage.classList.toggle('settling', cvPreviewIsOpen);
+      stage.classList.toggle('opened', cvPreviewIsOpen);
+      const btn = document.querySelector('[onclick="cvPreviewOpen()"]');
+      if (btn) btn.innerHTML = cvPreviewIsOpen ? '<span>↩ View Front Cover</span>' : '<span>▶ Preview Opening</span>';
+      if (status) status.textContent = cvPreviewIsOpen ? 'Opened view: scroll the preview to inspect the inner invitation and event sections.' : 'Front-cover view: select a design to compare, then preview opening or apply it.';
+      const vp = d.getElementById('invitationViewport');
+      if (cvPreviewIsOpen && vp) { const scroll = d.getElementById('cardScrollContainer'); if (scroll) scroll.scrollTop = 0; }
+    } catch (e) { console.warn('Preview opening toggle failed', e); if (status) status.textContent = 'Could not change preview mode. Select the design again.'; }
   };
   window.cvRenderStudio = render;
   window.cvRefreshFullPreview = function () { makeFullCardPreview(); };
@@ -11451,5 +11474,37 @@ html #invitationViewport[data-arch="3"] svg.ev-ico.ev-locked{filter:none}
 })();
 </script>
 
+<style id="permanent-premium-design-system">
+/* Permanent invitation design language: distinct cover, reveal and inner sections. */
+#invitationViewport[data-design-preset="royal-emerald"],#invitationViewport[data-design-preset="emerald-palace"]{--design-ornament:rgba(229,193,88,.7)}
+#invitationViewport[data-design-preset="liquid-aqua"],#invitationViewport[data-design-preset="liquid-luxe"]{--design-ornament:rgba(255,255,255,.78)}
+#invitationViewport[data-design-preset="ivory-sage"],#invitationViewport[data-design-preset="ivory-garden"]{--design-ornament:rgba(126,151,115,.62)}
+#invitationViewport[data-design-preset="rosegold-champagne"],#invitationViewport[data-design-preset="blush-champagne"]{--design-ornament:rgba(191,132,119,.7)}
+#invitationViewport[data-design-preset="regal-navy"],#invitationViewport[data-design-preset="midnight-sapphire"]{--design-ornament:rgba(205,180,116,.78)}
+#invitationViewport[data-design-preset="minimal-obsidian"],#invitationViewport[data-design-preset="black-tie-editorial"]{--design-ornament:rgba(210,190,143,.7)}
+#invitationViewport[data-design-preset="saffron-mehndi"],#invitationViewport[data-design-preset="mehndi-marigold"]{--design-ornament:rgba(238,166,48,.8)}
+#invitationViewport[data-design-preset="pearl-walima"],#invitationViewport[data-design-preset="pearl-walima"]{--design-ornament:rgba(191,157,103,.7)}
+#invitationViewport[data-design-preset] .hero-courtyard-bg{position:relative;isolation:isolate}
+#invitationViewport[data-design-preset] .hero-courtyard-bg:before{content:"";position:absolute;inset:12px;border:1px solid var(--design-ornament,rgba(212,175,55,.55));border-radius:inherit;pointer-events:none;z-index:1;opacity:.65}
+#invitationViewport[data-design-preset="liquid-aqua"] .themed-card,#invitationViewport[data-design-preset="liquid-luxe"] .themed-card,#invitationViewport[data-design-preset="liquid-aqua"] .event-stage-card,#invitationViewport[data-design-preset="liquid-luxe"] .event-stage-card{backdrop-filter:blur(18px) saturate(155%)!important;-webkit-backdrop-filter:blur(18px) saturate(155%)!important;border:1px solid rgba(255,255,255,.72)!important;box-shadow:0 18px 42px rgba(20,60,70,.15),inset 0 1px rgba(255,255,255,.8)!important}
+#invitationViewport[data-design-preset="ivory-sage"] .themed-card,#invitationViewport[data-design-preset="ivory-garden"] .themed-card,#invitationViewport[data-design-preset="ivory-sage"] .event-stage-card,#invitationViewport[data-design-preset="ivory-garden"] .event-stage-card{box-shadow:0 12px 30px rgba(65,82,57,.09),inset 0 0 0 1px rgba(126,151,115,.25)!important;border-radius:22px!important}
+#invitationViewport[data-design-preset="rosegold-champagne"] .themed-card,#invitationViewport[data-design-preset="blush-champagne"] .themed-card,#invitationViewport[data-design-preset="rosegold-champagne"] .event-stage-card,#invitationViewport[data-design-preset="blush-champagne"] .event-stage-card{box-shadow:0 16px 38px rgba(111,55,53,.12),inset 0 0 0 1px rgba(191,132,119,.38)!important;border-radius:24px!important}
+#invitationViewport[data-design-preset="regal-navy"] .themed-card,#invitationViewport[data-design-preset="midnight-sapphire"] .themed-card,#invitationViewport[data-design-preset="regal-navy"] .event-stage-card,#invitationViewport[data-design-preset="midnight-sapphire"] .event-stage-card{box-shadow:0 18px 38px rgba(3,15,39,.28),inset 0 0 0 1px rgba(205,180,116,.52)!important}
+#invitationViewport[data-design-preset="minimal-obsidian"] .themed-card,#invitationViewport[data-design-preset="black-tie-editorial"] .themed-card,#invitationViewport[data-design-preset="minimal-obsidian"] .event-stage-card,#invitationViewport[data-design-preset="black-tie-editorial"] .event-stage-card{border-radius:4px!important;box-shadow:0 12px 28px rgba(0,0,0,.18)!important}
+#invitationViewport[data-design-preset="saffron-mehndi"] .themed-card,#invitationViewport[data-design-preset="mehndi-marigold"] .themed-card,#invitationViewport[data-design-preset="saffron-mehndi"] .event-stage-card,#invitationViewport[data-design-preset="mehndi-marigold"] .event-stage-card{box-shadow:0 12px 32px rgba(120,62,12,.18),inset 0 0 0 2px rgba(238,166,48,.22)!important}
+#invitationViewport[data-design-preset="pearl-walima"] .themed-card,#invitationViewport[data-design-preset="pearl-walima"] .event-stage-card{box-shadow:0 14px 36px rgba(92,76,54,.1),inset 0 0 0 1px rgba(191,157,103,.38)!important;border-radius:18px!important}
+#invitationViewport #dispCelebrationEventsList[data-ev-layout="ornate-cards"]{gap:18px!important}
+#invitationViewport #dispCelebrationEventsList[data-ev-layout="vertical-timeline"]{gap:18px!important;padding-top:8px!important;padding-bottom:8px!important}
+#invitationViewport #dispCelebrationEventsList[data-ev-layout="arch-frames"]{gap:24px!important}
+#invitationViewport #dispCelebrationEventsList[data-ev-layout="editorial-grid"]{gap:12px!important;align-items:stretch!important}
+#invitationViewport #dispCelebrationEventsList[data-ev-layout="glass-tabs"]{gap:14px!important}
+#invitationViewport #dispCelebrationEventsList[data-ev-layout] .event-stage-card{transition:transform .35s cubic-bezier(.2,.75,.2,1),box-shadow .35s ease,border-color .35s ease!important;animation:premiumCardEnter .55s both}
+#invitationViewport #dispCelebrationEventsList[data-ev-layout] .event-stage-card:nth-child(2){animation-delay:.06s}
+#invitationViewport #dispCelebrationEventsList[data-ev-layout] .event-stage-card:nth-child(3){animation-delay:.12s}
+@keyframes premiumCardEnter{from{opacity:.35;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+#cvFullPreviewWrap{background:radial-gradient(ellipse at 50% 0%,#fff9e9 0%,#e9e4d8 55%,#d8d3c8 100%)!important;overscroll-behavior:contain!important;scrollbar-gutter:stable}
+#cvFullPreviewFrame{display:block!important;min-width:320px!important;width:100%!important;transform:none!important;zoom:1!important}
+@media(prefers-reduced-motion:reduce){#invitationViewport #dispCelebrationEventsList[data-ev-layout] .event-stage-card{animation:none!important;transition:none!important}}
+</style>
 </body>
 </html>
