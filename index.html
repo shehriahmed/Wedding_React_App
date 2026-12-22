@@ -745,6 +745,19 @@ body.studio-open #premiumLanguageToggle{display:none}
 </style>
 
 
+<style id="wedding-ready-loader-css">
+#weddingBootLoader{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#0b4a39 0%,#063729 44%,#031c16 100%);color:#f8e7a4;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
+#weddingBootLoader.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+#weddingBootLoader .wbl-panel{width:min(330px,92vw);text-align:center;padding:30px 24px;border:1px solid rgba(229,193,88,.35);border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 24px 70px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.1);backdrop-filter:blur(12px)}
+#weddingBootLoader .wbl-emblem{width:68px;height:68px;margin:0 auto 18px;border:1px solid rgba(229,193,88,.65);border-radius:50%;display:grid;place-items:center;font:30px Georgia,serif;color:#f8e7a4;box-shadow:0 0 0 6px rgba(229,193,88,.06),0 0 28px rgba(229,193,88,.12);animation:wblPulse 1.7s ease-in-out infinite}
+#weddingBootLoader .wbl-title{font:600 19px/1.35 Georgia,'Times New Roman',serif;letter-spacing:.035em;color:#fff8dc}
+#weddingBootLoader .wbl-sub{margin-top:7px;font:12px/1.5 system-ui,sans-serif;color:rgba(255,248,220,.75)}
+#weddingBootLoader .wbl-track{height:3px;margin:22px auto 0;max-width:190px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden}
+#weddingBootLoader .wbl-track:after{content:"";display:block;width:42%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b68b2e,#fff0a8,#e5c158);animation:wblTravel 1.25s ease-in-out infinite}
+@keyframes wblPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 6px rgba(229,193,88,.06),0 0 22px rgba(229,193,88,.1)}50%{transform:scale(1.045);box-shadow:0 0 0 9px rgba(229,193,88,.04),0 0 32px rgba(229,193,88,.2)}}
+@keyframes wblTravel{0%{transform:translateX(-115%)}100%{transform:translateX(340%)}}
+@media(prefers-reduced-motion:reduce){#weddingBootLoader *,#weddingBootLoader:before{animation:none!important;transition:none!important}}
+</style>
 <style id="trending-card-presets-css">
 .trend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px}
 .trend-card{min-width:0;display:flex;flex-direction:column;gap:9px;padding:10px;border:1.5px solid rgba(145,103,54,.24);border-radius:17px;background:linear-gradient(155deg,#fffdf8,#f8f1e5);text-align:left;cursor:pointer;color:#38241d;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
@@ -766,6 +779,8 @@ body.studio-open #premiumLanguageToggle{display:none}
 
 </head>
 <body class="flex flex-col items-stretch">
+<div id="weddingBootLoader" role="status" aria-live="polite" aria-label="Preparing wedding invitation"><div class="wbl-panel"><div class="wbl-emblem" aria-hidden="true">✦</div><div class="wbl-title">Preparing your invitation</div><div class="wbl-sub">Getting every detail ready for you…</div><div class="wbl-track" aria-hidden="true"></div></div></div>
+
 
   <audio id="customBackgroundAudio" loop preload="auto" playsinline></audio>
 
@@ -8156,9 +8171,11 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     appConfig.coverStyle = preset.cover;
     appConfig.eventLayout = preset.layout;
     appConfig.themePreset = preset.theme;
+    /* Apply the complete preset to the real invitation renderer as well as cover/layout controls. */
     selectCardTheme('tp-' + preset.theme);
     lastSig = '';
-    try { cvApply(); cvApplyEvents(); } catch (e) { console.warn('Trending design preview', e); }
+    try { if (typeof renderInvitation === 'function') renderInvitation(); cvApply(); cvApplyEvents(); if (typeof initScratchCanvas === 'function') initScratchCanvas(); if (typeof createFloatingPetals === 'function') createFloatingPetals(); }
+    catch (e) { console.warn('Trending design preview', e); }
     touch();
     render();
     const status = $('cvsStatus');
@@ -8171,7 +8188,7 @@ ${lab('RSVP Host')}${hostBlock}${wish}
   };
   window.cvApplySave = async function () {
     const s = $('cvsStatus'); touch();
-    try { persistConfigSilently(); } catch (e) {}
+    try { if (typeof renderInvitation === 'function') renderInvitation(); cvApply(); cvApplyEvents(); persistConfigSilently(); } catch (e) {}
     let msg = 'Saved to ' + scopeText() + ' ✓';
     try {
       if (clientId !== 'default' && clientId !== 'new-client-draft') {
@@ -11274,18 +11291,15 @@ html #invitationViewport[data-arch="3"] svg.ev-ico.ev-locked{filter:none}
  }
  function addToggle(){if(document.getElementById('premiumLanguageToggle'))return;var b=document.createElement('button');b.id='premiumLanguageToggle';b.type='button';b.innerHTML='<span class="lang-dot" aria-hidden="true"></span><span class="lang-label">اردو</span>';b.addEventListener('click',function(){lang=lang==='en'?'ur':'en';try{localStorage.setItem(KEY,lang)}catch(e){}applyLanguage()});document.body.appendChild(b);}
  function markReady(){
-  var vp=document.getElementById('invitationViewport');if(!vp)return;
-  var ready=false,timer=null;
-  function reveal(){if(ready)return;ready=true;document.body.classList.add('wedding-app-ready');applyLanguage();}
-  /* The original startup loads local/cloud settings before its first renderInvitation(). Reveal only after the real card DOM changes. */
-  var observer=new MutationObserver(function(){if(timer)clearTimeout(timer);timer=setTimeout(function(){
-    var hasRendered=vp.querySelector('#dispCelebrationEventsList .event-stage-card, #dispGroom1Name, #dispBride1Name, .hero-courtyard-bg');
-    if(hasRendered){observer.disconnect();reveal()}
-  },180)});
+  var vp=document.getElementById('invitationViewport'),loader=document.getElementById('weddingBootLoader');
+  if(!vp){if(loader){loader.classList.add('is-leaving');setTimeout(function(){loader.remove()},350)}return;}
+  var ready=false,timer=null,started=Date.now();
+  function reveal(){if(ready)return;ready=true;var finish=function(){document.body.classList.add('wedding-app-ready');applyLanguage();if(loader){loader.classList.add('is-leaving');setTimeout(function(){if(loader&&loader.parentNode)loader.remove()},360)}};setTimeout(finish,Math.max(0,220-(Date.now()-started)));}
+  var observer=new MutationObserver(function(){if(timer)clearTimeout(timer);timer=setTimeout(function(){var hasRendered=vp.querySelector('#dispCelebrationEventsList .event-stage-card, #dispGroom1Name, #dispBride1Name, .hero-courtyard-bg, #cvLayer');if(hasRendered){observer.disconnect();reveal()}},100)});
   observer.observe(vp,{subtree:true,childList:true,characterData:true,attributes:true});
-  /* Defensive fallback: prevent a permanently hidden card if a browser has no detectable render mutations. */
-  setTimeout(function(){if(!ready){observer.disconnect();reveal()}},12000);
+  setTimeout(function(){if(!ready){observer.disconnect();reveal()}},8000);
  }
+
  function init(){addToggle();markReady();applyLanguage();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
