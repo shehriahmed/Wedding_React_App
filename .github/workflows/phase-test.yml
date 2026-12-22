@@ -1,0 +1,30 @@
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout testing branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify Phase ZIP exists
+        run: test -f wedding-invitation-studio-premium-experience-2-phase7-16-couple2-react-name-inputs.zip
+
+      - name: Extract project ZIP
+        run: unzip -q wedding-invitation-studio-premium-experience-2-phase7-16-couple2-react-name-inputs.zip -d phase-project
+
+      - name: Locate project root
+        run: test -f phase-project/p714/project/package.json
+
+      - name: Install dependencies
+        working-directory: phase-project/p714/project
+        run: npm install --no-audit --no-fund
+
+      - name: Run automated tests
+        working-directory: phase-project/p714/project
+        run: npm test
+
+      - name: Build production bundle
+        working-directory: phase-project/p714/project
+        run: npm run build
