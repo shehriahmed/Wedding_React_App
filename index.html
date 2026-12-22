@@ -777,6 +777,9 @@ body.studio-open #premiumLanguageToggle{display:none}
 @media(prefers-reduced-motion:reduce){.trend-card{transition:none}.trend-card:hover{transform:none}}
 </style>
 
+<style id="card-design-direct-access-fix">
+@media(max-width:520px){#customizerStudio>header{gap:8px!important;padding-left:12px!important;padding-right:12px!important}#customizerStudio>header>div:last-child{gap:6px!important}#customizerStudio>header>div:last-child button:first-child{padding:8px!important;font-size:10px!important}#customizerStudio>header>div:last-child button:first-child span{max-width:105px;white-space:normal;text-align:center;line-height:1.15}}
+</style>
 </head>
 <body class="flex flex-col items-stretch">
 <div id="weddingBootLoader" role="status" aria-live="polite" aria-label="Preparing wedding invitation"><div class="wbl-panel"><div class="wbl-emblem" aria-hidden="true">✦</div><div class="wbl-title">Preparing your invitation</div><div class="wbl-sub">Getting every detail ready for you…</div><div class="wbl-track" aria-hidden="true"></div></div></div>
@@ -830,9 +833,9 @@ body.studio-open #premiumLanguageToggle{display:none}
   </div>
 
   <div id="adminFloatingBar" style="display: none;" class="fixed bottom-4 right-4 z-[80] flex items-center gap-2 bg-maroonDark/95 backdrop-blur-md text-cream px-3.5 py-2.5 rounded-full shadow-2xl border border-gold/60 font-sans text-[11px]">
-    <button type="button" onclick="openCustomizerStudio('couple')" class="flex items-center gap-1.5 font-semibold text-goldLight hover:text-white transition cursor-pointer">
+    <button type="button" onclick="openCustomizerStudio('design')" class="flex items-center gap-1.5 font-semibold text-goldLight hover:text-white transition cursor-pointer">
       <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-gold"></i>
-      <span>Customize Studio</span>
+      <span>Card Design</span>
     </button>
     <span class="text-gold/40">|</span>
     <button type="button" onclick="exitAdminMode()" title="Exit Admin Panel to Guest View" class="flex items-center gap-1 font-semibold text-dustyPink hover:text-white transition cursor-pointer">
@@ -1556,10 +1559,15 @@ body.studio-open #premiumLanguageToggle{display:none}
           <p class="text-[10px] sm:text-[11px] text-dustyPink">12 Themes • 10 Opening Styles • 5 Event Layouts • Client Mode</p>
         </div>
       </div>
-      <button type="button" onclick="closeCustomizerStudio()" class="px-3 py-1.5 rounded-xl bg-maroon hover:bg-white/15 text-cream text-xs font-semibold flex items-center gap-1 border border-gold/30 cursor-pointer">
-        <span>Close</span>
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="switchStudioTab('design')" class="px-3 py-2 rounded-xl bg-gold text-maroonDark text-xs font-extrabold flex items-center gap-1.5 border border-goldLight/70 shadow-md cursor-pointer" title="Open Card Design gallery and live preview">
+          <i data-lucide="palette" class="w-4 h-4"></i><span>Card Design &amp; Preview</span>
+        </button>
+        <button type="button" onclick="closeCustomizerStudio()" class="px-3 py-1.5 rounded-xl bg-maroon hover:bg-white/15 text-cream text-xs font-semibold flex items-center gap-1 border border-gold/30 cursor-pointer">
+          <span>Close</span>
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
     </header>
 
     <nav class="shrink-0 bg-creamWarm border-b border-dustyPink/50 px-3 sm:px-6 py-2.5 flex gap-2 overflow-x-auto z-10">
@@ -9479,7 +9487,7 @@ function sync(){
 
 /* ---- studio: 2 groups + accordions ---- */
 const G=[
- {k:'design',t:'Card & Design',ic:I.pal,p:[['couple','Couple & Details',I.heart],['events','Events & Audio',I.cal],['design','Cover, Theme & Premium',I.pal],['smart','Smart Features',I.zap]]},
+ {k:'design',t:'Card & Design',ic:I.pal,p:[['couple','Couple & Details',I.heart],['events','Events & Audio',I.cal],['design','Card Design & Live Preview',I.pal],['smart','Smart Features',I.zap]]},
  {k:'clients',t:'Clients & Sharing',ic:I.users,p:[['cloud','Client Access & Features',I.users],['whatsapp','Hosts, Email & RSVPs',I.chat],['github','Export & Backup',I.dl]]}
 ];
 const last={design:'couple',clients:'cloud'};
