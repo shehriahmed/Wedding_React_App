@@ -1,0 +1,42 @@
+name: React Cloud Build Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '**'
+      - '!docs/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Install and Build React App
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Verify project files
+        run: |
+          test -f package.json || {
+            echo "ERROR: package.json is missing"
+            exit 1
+          }
+          echo "package.json found"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build React project
+        run: npm run build
