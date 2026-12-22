@@ -780,6 +780,11 @@ body.studio-open #premiumLanguageToggle{display:none}
 <style id="card-design-direct-access-fix">
 @media(max-width:520px){#customizerStudio>header{gap:8px!important;padding-left:12px!important;padding-right:12px!important}#customizerStudio>header>div:last-child{gap:6px!important}#customizerStudio>header>div:last-child button:first-child{padding:8px!important;font-size:10px!important}#customizerStudio>header>div:last-child button:first-child span{max-width:105px;white-space:normal;text-align:center;line-height:1.15}}
 </style>
+
+<style id="consolidated-card-design-engine-css">
+#cvsTrending .trend-card{min-height:100%;}#cardDesignPreviewPanel{scroll-margin-top:18px;}#cvFullPreviewWrap{position:relative;contain:layout paint;}#cvFullPreviewFrame{max-width:none!important;transform:none!important;zoom:1!important;}#cvsStatus[aria-live]{min-height:1.4em;}
+@media(max-width:520px){#cvFullPreviewWrap{height:72vh!important;min-height:480px!important;}#cvFullPreviewFrame{min-width:300px!important;}}
+</style>
 </head>
 <body class="flex flex-col items-stretch">
 <div id="weddingBootLoader" role="status" aria-live="polite" aria-label="Preparing wedding invitation"><div class="wbl-panel"><div class="wbl-emblem" aria-hidden="true">✦</div><div class="wbl-title">Preparing your invitation</div><div class="wbl-sub">Getting every detail ready for you…</div><div class="wbl-track" aria-hidden="true"></div></div></div>
@@ -1975,7 +1980,7 @@ body.studio-open #premiumLanguageToggle{display:none}
         </div>
         <div class="p-4 sm:p-5 rounded-2xl bg-white border-2 border-gold/70 space-y-3" id="cardDesignPreviewPanel">
           <div class="flex flex-wrap items-start justify-between gap-2"><div><h3 class="font-bold text-sm text-maroon">Live Card Preview</h3><p class="text-[10.5px] text-maroon/75 mt-1">Preview uses your saved names and event details. Choose a design below to compare the full invitation before applying it.</p></div><span id="cvPreviewBadge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[10px]">Current card</span></div>
-          <div id="cvFullPreviewWrap" class="rounded-2xl overflow-hidden border border-gold/40 bg-stone-100" style="height:min(72vh,680px);min-height:420px"><iframe id="cvFullPreviewFrame" title="Full wedding card design preview" style="display:block;width:100%;height:100%;border:0;background:#f7f1e8" loading="eager" sandbox="allow-same-origin"></iframe></div>
+          <div id="cvFullPreviewWrap" class="rounded-2xl overflow-auto border border-gold/40 bg-stone-100" style="height:min(78vh,820px);min-height:520px;overscroll-behavior:contain"><iframe id="cvFullPreviewFrame" title="Full wedding card design preview" style="display:block;width:100%;min-width:320px;height:100%;min-height:720px;border:0;background:#f7f1e8;flex-shrink:0" loading="eager" sandbox="allow-same-origin"></iframe></div>
           <p class="text-[10px] text-maroon/70">This is a visual preview. RSVP and share actions are not activated inside the preview frame.</p>
         </div>
         <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50 border-2 border-gold/70 space-y-3">
@@ -8194,42 +8199,103 @@ ${lab('RSVP Host')}${hostBlock}${wish}
       clone.style.cssText = 'display:flex!important;position:relative!important;box-sizing:border-box!important;width:min(100%,520px)!important;max-width:520px!important;height:auto!important;min-height:100%!important;max-height:none!important;margin:0 auto!important;overflow:visible!important;opacity:1!important;visibility:visible!important;transform:none!important;flex:0 0 auto!important;';
       clone.querySelectorAll('button,a,[role="button"]').forEach((el) => { el.style.pointerEvents = 'none'; el.setAttribute('tabindex','-1'); });
       clone.querySelectorAll('#weddingBootLoader,.wedding-boot-loader').forEach(el=>el.remove());
+
+      /* Capture active design tokens BEFORE the temporary preview config is restored. */
+      const copyTokens = (el) => {
+        if (!el) return '';
+        const cs = getComputedStyle(el), pairs = [];
+        for (let i=0;i<cs.length;i++) { const name=cs[i]; if (name && name.startsWith('--')) { const value=cs.getPropertyValue(name).trim(); if(value) pairs.push(name+':'+value); } }
+        return pairs.join(';');
+      };
+      const tokenRoot = copyTokens(document.documentElement);
+      const tokenBody = copyTokens(document.body);
+      const tokenViewport = copyTokens(viewport);
+      const stage = $('envelopeStage');
+      const tokenStage = copyTokens(stage);
+      const rootStyle = tokenRoot ? ':root{' + tokenRoot + '}' : '';
+      const bodyStyle = tokenBody ? 'body{' + tokenBody + '}' : '';
+      const viewportStyle = tokenViewport ? '#invitationViewport{' + tokenViewport + '}' : '';
+      const stageStyle = tokenStage ? '#envelopeStage{' + tokenStage + '}' : '';
       const src = '<!doctype html><html class="wedding-app-ready" style="height:auto!important;min-height:100%;"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><base href="' + location.href.replace(/"/g,'&quot;') + '">' + styles + '<style>' +
+        rootStyle + bodyStyle + viewportStyle + stageStyle +
         'html,body{margin:0!important;padding:0!important;width:100%!important;height:auto!important;min-height:100%!important;overflow:auto!important;background:#f7f1e8!important;display:block!important;}' +
         'body{box-sizing:border-box!important;padding:12px!important;}#invitationViewport{display:flex!important;position:relative!important;box-sizing:border-box!important;width:min(100%,520px)!important;max-width:520px!important;height:auto!important;min-height:calc(100vh - 24px)!important;max-height:none!important;margin:0 auto!important;overflow:visible!important;opacity:1!important;visibility:visible!important;transform:none!important;}' +
-        '#previewRoot{display:block!important;width:100%!important;min-height:100%!important;height:auto!important;overflow:visible!important;}#weddingBootLoader{display:none!important}#customizerStudio,#adminFloatingBar{display:none!important}*{scrollbar-width:thin!important;}' +
+        '#previewRoot{display:block!important;width:100%!important;min-height:100%!important;height:auto!important;overflow:visible!important;}#envelopeStage{width:100%!important;max-width:520px!important;margin-left:auto!important;margin-right:auto!important;transform:none!important;}#cvLayer{max-width:100%!important;}#weddingBootLoader{display:none!important}#customizerStudio,#adminFloatingBar{display:none!important}*{scrollbar-width:thin!important;}' +
         '</style></head><body class="wedding-app-ready" style="margin:0!important;padding:12px!important;display:block!important;background:#f7f1e8!important;"><div id="previewRoot" style="display:block!important;width:100%!important;min-height:100%!important;height:auto!important;">' + clone.outerHTML + '</div></body></html>';
       frame.onload = function(){
-        try { const d=frame.contentDocument; if(d){d.documentElement.classList.add('wedding-app-ready');const v=d.getElementById('invitationViewport');if(v){v.style.setProperty('display','flex','important');v.style.setProperty('width','min(100%, 520px)','important');v.style.setProperty('max-width','520px','important');v.style.setProperty('height','auto','important');v.style.setProperty('transform','none','important');}} } catch(e){}
+        try {
+          const d=frame.contentDocument;
+          if(d){
+            d.documentElement.classList.add('wedding-app-ready');
+            const v=d.getElementById('invitationViewport');
+            if(v){v.style.setProperty('display','flex','important');v.style.setProperty('width','min(100%, 520px)','important');v.style.setProperty('max-width','520px','important');v.style.setProperty('height','auto','important');v.style.setProperty('transform','none','important');v.style.setProperty('flex','0 0 auto','important');}
+            const st=d.getElementById('envelopeStage'); if(st){st.style.setProperty('width','100%','important');st.style.setProperty('max-width','520px','important');st.style.setProperty('margin','0 auto','important');st.style.setProperty('transform','none','important');}
+            const root=d.getElementById('previewRoot');
+            if(root){root.style.setProperty('width','100%','important');root.style.setProperty('height','auto','important');}
+            /* Keep the invitation at its natural readable size; scroll the panel, never scale the card down. */
+            const vp=d.getElementById('invitationViewport');
+            if(vp){vp.style.setProperty('zoom','1','important');vp.style.setProperty('flex-shrink','0','important');}
+          }
+        } catch(e){}
       };
       frame.srcdoc = src;
     } catch (e) { console.warn('Full card preview build failed', e); }
   }
-  function previewTrendingPreset(preset) {
+  /* ---------- Consolidated Card Design Engine ----------
+     One profile function drives preview and committed invitation state.
+     Preview mutates config temporarily, snapshots the rendered invitation,
+     then restores the real config without saving. Apply uses the same profile.
+  */
+  function applyTrendingProfileToConfig(preset) {
+    if (!preset) return false;
+    const theme = CARD_THEMES['tp-' + preset.theme];
+    if (!theme) return false;
+    appConfig.coverStyle = preset.cover;
+    appConfig.eventLayout = preset.layout;
+    appConfig.themePreset = preset.theme;
+    appConfig.themeKey = 'tp-' + preset.theme;
+    ['layoutType','headingFont','bodyFont','cardRadius','envPrimary','envSecondary','envLining','bgCream','bgWarm','brandMaroon','brandMaroonDark','brandGold','brandGoldLight','cardSurface','cardBorder','glassBlur','auraOpacity','heroBg'].forEach((key) => {
+      if (theme[key] !== undefined) appConfig[key] = theme[key];
+    });
+    return true;
+  }
+  function snapshotAndPreviewPreset(preset) {
     const saved = JSON.parse(JSON.stringify(appConfig));
     try {
-      appConfig.coverStyle = preset.cover; appConfig.eventLayout = preset.layout; appConfig.themePreset = preset.theme;
-      applyThemeToConfigWithoutSaving('tp-' + preset.theme);
+      if (!applyTrendingProfileToConfig(preset)) throw new Error('Design profile is missing: ' + preset.id);
       lastSig = '';
       if (typeof renderInvitation === 'function') renderInvitation();
-      cvApply(); cvApplyEvents();
+      cvApply();
+      cvApplyEvents();
+      /* Build the iframe only after all selected profile values reached the DOM. */
       makeFullCardPreview();
-    } catch (e) { console.warn('Card design preview', e); }
-    finally {
-      Object.keys(appConfig).forEach((k) => { if (!(k in saved)) delete appConfig[k]; });
-      Object.assign(appConfig, saved); lastSig = '';
-      try { if (typeof renderInvitation === 'function') renderInvitation(); cvApply(); cvApplyEvents(); } catch (e) {}
+    } catch (e) {
+      console.warn('Card design preview failed', e);
+      const status = $('cvsStatus');
+      if (status) status.textContent = 'Preview could not be built. Your saved invitation has not been changed. Please try selecting the design again.';
+    } finally {
+      Object.keys(appConfig).forEach((key) => { if (!(key in saved)) delete appConfig[key]; });
+      Object.assign(appConfig, saved);
+      lastSig = '';
+      try { if (typeof renderInvitation === 'function') renderInvitation(); cvApply(); cvApplyEvents(); } catch (e) { console.warn('Restore invitation after preview', e); }
     }
   }
   window.cvPickTrending = function (id) {
     const preset = TRENDING_PRESETS.find((p) => p.id === id);
     if (!preset) return;
     pendingTrendingPreset = preset;
-    previewTrendingPreset(preset);
-    render();
-    const badge = $('cvPreviewBadge'); if (badge) badge.textContent = 'Previewing: ' + preset.name;
     const status = $('cvsStatus');
-    if (status) status.textContent = 'Previewing ' + preset.name + ' with your invitation details. Nothing has been saved or changed yet — press “Apply & Save Selected Design” to commit it.';
+    if (status) status.textContent = 'Building full-card preview for ' + preset.name + '…';
+    const badge = $('cvPreviewBadge'); if (badge) badge.textContent = 'Preparing: ' + preset.name;
+    render();
+    /* Let the selection UI paint first; rendering remains local and does not save. */
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      snapshotAndPreviewPreset(preset);
+      render();
+      const b = $('cvPreviewBadge'); if (b) b.textContent = 'Preview: ' + preset.name;
+      const st = $('cvsStatus'); if (st) st.textContent = 'Preview ready: ' + preset.name + '. Your saved card is unchanged. Choose Apply & Save Selected Design to use this look on the actual invitation.';
+      const panel = $('cardDesignPreviewPanel'); if (panel) panel.scrollIntoView({behavior:'smooth',block:'start'});
+    }));
   };
   window.cvPlayThumb = function (id, btn) {
     const el = btn.parentNode.querySelector('.cv-root'); if (!el) return;
@@ -8237,24 +8303,40 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     setTimeout(() => el.classList.remove('cv-open'), 3200);
   };
   window.cvApplySave = async function () {
-    const s = $('cvsStatus');
-    if (pendingTrendingPreset) {
-      const p = pendingTrendingPreset;
-      appConfig.coverStyle = p.cover; appConfig.eventLayout = p.layout; appConfig.themePreset = p.theme;
-      selectCardTheme('tp-' + p.theme);
-      lastSig = '';
-      try { if (typeof renderInvitation === 'function') renderInvitation(); cvApply(); cvApplyEvents(); if (typeof initScratchCanvas === 'function') initScratchCanvas(); if (typeof createFloatingPetals === 'function') createFloatingPetals(); } catch (e) { console.warn('Apply card design', e); }
+    const status = $('cvsStatus');
+    const preset = pendingTrendingPreset;
+    if (preset && !applyTrendingProfileToConfig(preset)) {
+      if (status) status.textContent = 'This design profile could not be applied. Your saved invitation has not been changed.';
+      return;
     }
-    touch();
-    try { if (typeof renderInvitation === 'function') renderInvitation(); cvApply(); cvApplyEvents(); persistConfigSilently(); } catch (e) {}
+    try {
+      lastSig = '';
+      if (typeof renderInvitation === 'function') renderInvitation();
+      cvApply(); cvApplyEvents();
+      if (typeof initScratchCanvas === 'function') initScratchCanvas();
+      if (typeof createFloatingPetals === 'function') createFloatingPetals();
+      touch();
+      if (typeof persistConfigSilently === 'function') persistConfigSilently();
+    } catch (e) {
+      console.error('Apply card design failed', e);
+      if (status) status.textContent = 'Design could not be fully applied. Check the browser console before sharing this invitation.';
+      return;
+    }
     let msg = 'Saved to ' + scopeText() + ' ✓';
     try {
       if (clientId !== 'default' && clientId !== 'new-client-draft') {
         const ok = await sbSaveClientToCloud(true);
-        msg = ok ? 'Saved to ' + scopeText() + ' & synced to cloud ✓' : 'Saved locally — set Client ID & PIN in “5. Clients & Cloud Access”, then Save Client to Cloud.';
+        msg = ok ? 'Saved to ' + scopeText() + ' and synced to cloud ✓' : 'Saved locally — configure Client ID & PIN in Clients & Cloud Access, then save to cloud.';
       }
-    } catch (e) {}
-    if (s) s.textContent = msg; const badge = $('cvPreviewBadge'); if (badge && pendingTrendingPreset) badge.textContent = 'Applied: ' + pendingTrendingPreset.name; try { showToast(msg); } catch (e) {}
+    } catch (e) {
+      msg = 'Saved locally. Cloud sync could not be confirmed; please retry cloud save.';
+    }
+    if (status) status.textContent = msg;
+    const badge = $('cvPreviewBadge'); if (badge) badge.textContent = preset ? 'Applied: ' + preset.name : 'Applied current design';
+    render();
+    try { showToast(msg); } catch (e) {}
+    /* Refresh preview from the committed, rendered card so preview and live state match. */
+    try { makeFullCardPreview(); } catch (e) {}
   };
   window.cvRemix = function () {
     const candidates = TRENDING_PRESETS.filter((p) => !pendingTrendingPreset || p.id !== pendingTrendingPreset.id);
