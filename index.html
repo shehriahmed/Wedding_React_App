@@ -744,6 +744,26 @@ body.studio-open #premiumLanguageToggle{display:none}
 @media(prefers-reduced-motion:reduce){#invitationViewport,#customizerStudio *{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 
+
+<style id="trending-card-presets-css">
+.trend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px}
+.trend-card{min-width:0;display:flex;flex-direction:column;gap:9px;padding:10px;border:1.5px solid rgba(145,103,54,.24);border-radius:17px;background:linear-gradient(155deg,#fffdf8,#f8f1e5);text-align:left;cursor:pointer;color:#38241d;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.trend-card:hover{transform:translateY(-2px);border-color:#c9a227;box-shadow:0 9px 22px rgba(45,30,16,.11)}
+.trend-card:focus-visible{outline:3px solid #d9b85b;outline-offset:2px}
+.trend-card.on{border-color:#b68b2e;box-shadow:0 0 0 3px rgba(201,162,39,.24),0 8px 20px rgba(45,30,16,.09)}
+.trend-preview{height:150px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:11px;overflow:hidden;position:relative;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.trend-preview:before{content:"";position:absolute;inset:7px;border:1px solid rgba(255,255,255,.48);border-radius:inherit;pointer-events:none}
+.trend-paper{width:82%;height:91%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 6px;background:rgba(255,252,241,.93);color:#35251b;box-shadow:0 7px 18px rgba(0,0,0,.18);border:1px solid rgba(212,175,55,.8);font-family:Georgia,serif}
+.trend-paper:before{content:"✦";font-size:13px;margin-bottom:7px;color:var(--trend-accent,#c7a34b)}
+.trend-paper b{font-size:10px;line-height:1.25;letter-spacing:.04em;max-width:100%;overflow-wrap:anywhere}
+.trend-paper i{font-size:8px;font-style:normal;letter-spacing:.13em;text-transform:uppercase;margin:5px 0;color:var(--trend-accent,#b68b2e)}
+.trend-paper span{width:45%;height:1px;background:var(--trend-accent,#c7a34b);margin-top:5px}
+.trend-card-name{font-size:11px;font-weight:800;line-height:1.3}
+.trend-card-meta{font-size:9.5px;font-weight:500;line-height:1.35;opacity:.72}
+.trend-card-action{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;padding:7px 8px;background:#173f32;color:#fff8e5;font-size:10px;font-weight:800;letter-spacing:.02em}
+@media(prefers-reduced-motion:reduce){.trend-card{transition:none}.trend-card:hover{transform:none}}
+</style>
+
 </head>
 <body class="flex flex-col items-stretch">
 
@@ -1518,7 +1538,7 @@ body.studio-open #premiumLanguageToggle{display:none}
         </div>
         <div>
           <h2 class="font-bold text-sm sm:text-base text-goldLight leading-tight">Wedding Invitation Studio</h2>
-          <p class="text-[10px] sm:text-[11px] text-dustyPink">9 Layouts • Animated SVGs • Custom MP4 Audio • Client Mode</p>
+          <p class="text-[10px] sm:text-[11px] text-dustyPink">12 Themes • 10 Opening Styles • 5 Event Layouts • Client Mode</p>
         </div>
       </div>
       <button type="button" onclick="closeCustomizerStudio()" class="px-3 py-1.5 rounded-xl bg-maroon hover:bg-white/15 text-cream text-xs font-semibold flex items-center gap-1 border border-gold/30 cursor-pointer">
@@ -1546,10 +1566,10 @@ body.studio-open #premiumLanguageToggle{display:none}
         <div class="p-4 sm:p-5 rounded-2xl bg-white border border-dustyPink/60 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-sm text-maroon">9 Signature Card Designs &amp; Layouts</h3>
-              <p class="text-[11px] text-maroon/75">Each design transforms the card structure, borders, typography, colors &amp; event SVGs</p>
+              <h3 class="font-bold text-sm text-maroon">12 Signature Color &amp; Typography Themes</h3>
+              <p class="text-[11px] text-maroon/75">Choose a coordinated color palette, typography and card finish; combine it with a cover reveal and event layout below</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-gold/20 text-maroon font-bold text-[10px]">9 Layouts</span>
+            <span class="px-2.5 py-1 rounded-full bg-gold/20 text-maroon font-bold text-[10px]">12 Themes</span>
           </div>
           <div id="themeGridContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
         </div>
@@ -1929,6 +1949,11 @@ body.studio-open #premiumLanguageToggle{display:none}
             <button type="button" onclick="cvPreviewOpen()" class="px-4 py-2.5 rounded-xl bg-white border border-maroon/50 text-maroon font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"><span>&#9654; Preview Opening</span></button>
           </div>
           <p id="cvsStatus" class="text-[11px] font-semibold text-maroon/70" aria-live="polite">Pick a cover, layout and theme &mdash; then tap Apply &amp; Save.</p>
+        </div>
+        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50 border-2 border-gold/70 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2"><div><h3 class="font-bold text-sm text-maroon">&#10024; Trending Wedding Card Designs</h3><p class="text-[10.5px] text-maroon/75 mt-1">Ready-made complete looks — each changes the cover reveal, inner event layout, palette and typography together. Your names, event details, RSVP, audio and guest links stay untouched.</p></div><span class="px-2.5 py-1 rounded-full bg-maroon text-cream font-bold text-[10px]">8 signature looks</span></div>
+          <div id="cvsTrending" class="trend-grid" aria-label="Trending wedding card design presets"></div>
+          <p class="text-[10px] text-maroon/70">Choose a look to preview it live, then press <strong>1-Click Apply &amp; Save</strong> above to save/sync it for this workspace.</p>
         </div>
         <div class="p-4 sm:p-5 rounded-2xl bg-white border border-dustyPink/60 space-y-3"><h3 class="font-bold text-sm text-maroon">1. Cover &amp; Opening Style <span class="font-normal text-maroon/60">(10)</span></h3><p class="text-[10.5px] text-maroon/70">Tap a tile to select. Tap &#9654; on a tile to watch its opening animation.</p><div id="cvsCovers" class="cvs-grid"></div></div>
         <div class="p-4 sm:p-5 rounded-2xl bg-white border border-dustyPink/60 space-y-3"><h3 class="font-bold text-sm text-maroon">2. Inner Event Layout <span class="font-normal text-maroon/60">(5)</span></h3><div id="cvsLayouts" class="cvs-grid"></div></div>
@@ -7943,6 +7968,17 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     'lavender-dusk': { c: ['liquid-glass', 'celestial-dome', 'silk-ribbon'], l: ['glass-tabs', 'arch-frames'] }
   };
 
+  const TRENDING_PRESETS = [
+    { id:'emerald-palace', name:'Emerald Palace', note:'Royal Mughal • Emerald & metallic gold', theme:'royal-emerald', cover:'mughal-gatefold', layout:'arch-frames', tag:'BESTSELLER' },
+    { id:'liquid-luxe', name:'Liquid Glass Luxe', note:'Frosted aqua • Modern glass cards', theme:'liquid-aqua', cover:'liquid-glass', layout:'glass-tabs', tag:'MODERN' },
+    { id:'ivory-garden', name:'Ivory Garden', note:'Soft sage • Botanical romance', theme:'ivory-sage', cover:'floral-curtain', layout:'vertical-timeline', tag:'ROMANTIC' },
+    { id:'blush-champagne', name:'Blush Champagne', note:'Rose gold • Satin ribbon reveal', theme:'rosegold-champagne', cover:'silk-ribbon', layout:'arch-frames', tag:'ELEGANT' },
+    { id:'midnight-sapphire', name:'Midnight Sapphire', note:'Navy & gold • Celestial opening', theme:'regal-navy', cover:'celestial-dome', layout:'ornate-cards', tag:'ROYAL' },
+    { id:'black-tie-editorial', name:'Black-Tie Editorial', note:'Obsidian • Minimal magazine style', theme:'minimal-obsidian', cover:'editorial-lift', layout:'editorial-grid', tag:'MINIMAL' },
+    { id:'mehndi-marigold', name:'Mehndi Marigold', note:'Saffron • Traditional jaali screen', theme:'saffron-mehndi', cover:'jaali-lattice', layout:'ornate-cards', tag:'MEHNDI' },
+    { id:'pearl-walima', name:'Pearl Walima', note:'Pearl & champagne • Folio booklet', theme:'pearl-walima', cover:'folio-booklet', layout:'vertical-timeline', tag:'WALIMA' }
+  ];
+
   /* ---------- cover builders ---------- */
   let uid = 0;
   function data() {
@@ -8084,6 +8120,19 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     const curL = LAYOUT_IDS.indexOf(appConfig.eventLayout) >= 0 ? appConfig.eventLayout : 'ornate-cards';
     const curT = appConfig.themePreset || '';
     const sc = $('cvsScope'); if (sc) sc.textContent = scopeText();
+    const trendRoot = $('cvsTrending');
+    if (trendRoot) {
+      trendRoot.innerHTML = TRENDING_PRESETS.map((p) => {
+        const t = CARD_THEMES['tp-' + p.theme];
+        const selected = appConfig.coverStyle === p.cover && appConfig.eventLayout === p.layout && appConfig.themePreset === p.theme;
+        const swatch = t ? t.swatch : 'linear-gradient(135deg,#063729,#E5C158)';
+        const accent = t ? t.brandGold : '#E5C158';
+        return `<button type="button" class="trend-card ${selected ? 'on' : ''}" onclick="cvPickTrending('${p.id}')" aria-pressed="${selected ? 'true' : 'false'}" title="Preview ${esc(p.name)} design">
+          <span class="trend-preview" style="background:${swatch};--trend-accent:${accent}"><span class="trend-paper" style="border-radius:${p.layout === 'arch-frames' ? '48% 48% 7px 7px / 28% 28% 7px 7px' : p.layout === 'editorial-grid' ? '2px' : p.layout === 'glass-tabs' ? '14px' : '5px'}"><b>THE WEDDING</b><i>Invitation</i><b style="font-size:12px">A &amp; B</b><span></span><i style="font-size:7px">With love &amp; blessings</i></span></span>
+          <span class="trend-card-name">${esc(p.name)}</span><span class="trend-card-meta">${esc(p.note)}</span><span class="trend-card-action">${selected ? '✓ Selected look' : 'Preview this look'}</span>
+        </button>`;
+      }).join('');
+    }
     cv.innerHTML = COVERS.map(([id, label, desc, code]) => {
       const thumb = code ? '<div class="cvt"><div class="cvt-in"><div class="cv-root cv-' + code + '" data-cvt="' + id + '"></div></div><button type="button" class="cvt-play" onclick="event.stopPropagation();cvPlayThumb(\'' + id + '\',this)" aria-label="Play opening">▶</button></div>'
         : '<div class="cvt" style="background:linear-gradient(160deg,var(--fv-bg1),var(--fv-bg2));display:flex;align-items:center;justify-content:center;font-size:44px">✉️</div>';
@@ -8100,6 +8149,20 @@ ${lab('RSVP Host')}${hostBlock}${wish}
     else if (kind === 'theme') { appConfig.themePreset = id; selectCardTheme('tp-' + id); lastSig = ''; cvApply(); }
     render();
     const s = $('cvsStatus'); if (s) s.textContent = 'Selected — tap “Apply & Save” to keep it for: ' + scopeText();
+  };
+  window.cvPickTrending = function (id) {
+    const preset = TRENDING_PRESETS.find((p) => p.id === id);
+    if (!preset) return;
+    appConfig.coverStyle = preset.cover;
+    appConfig.eventLayout = preset.layout;
+    appConfig.themePreset = preset.theme;
+    selectCardTheme('tp-' + preset.theme);
+    lastSig = '';
+    try { cvApply(); cvApplyEvents(); } catch (e) { console.warn('Trending design preview', e); }
+    touch();
+    render();
+    const status = $('cvsStatus');
+    if (status) status.textContent = 'Previewing ' + preset.name + ' — press “1-Click Apply & Save” to save/sync this complete look.';
   };
   window.cvPlayThumb = function (id, btn) {
     const el = btn.parentNode.querySelector('.cv-root'); if (!el) return;
