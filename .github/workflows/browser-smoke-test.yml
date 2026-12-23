@@ -3,12 +3,6 @@ name: Browser Smoke Test
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - phase-7-15-7-16-test
-    paths:
-      - 'wedding-invitation-studio-premium-experience-2-phase7-16-couple2-react-name-inputs.zip'
-      - '.github/workflows/browser-smoke-test.yml'
 
 permissions:
   contents: read
@@ -16,7 +10,6 @@ permissions:
 jobs:
   browser-test:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout testing branch
         uses: actions/checkout@v4
@@ -24,9 +17,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
 
-      - name: Verify project ZIP
+      - name: Verify ZIP exists
         run: test -f wedding-invitation-studio-premium-experience-2-phase7-16-couple2-react-name-inputs.zip
 
       - name: Extract React project
@@ -39,7 +32,7 @@ jobs:
         working-directory: phase-project/p714/project
         run: npm install --no-audit --no-fund
 
-      - name: Run regression tests
+      - name: Run tests
         working-directory: phase-project/p714/project
         run: npm test
 
