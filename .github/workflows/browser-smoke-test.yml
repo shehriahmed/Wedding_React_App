@@ -1,46 +1,34 @@
-```yaml
-name: Browser Smoke Test
 
+name: Browser Smoke Test
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   browser-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout testing branch
         uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-
       - name: Verify ZIP exists
         run: test -f wedding-invitation-studio-premium-experience-2-phase7-16-couple2-react-name-inputs.zip
-
       - name: Extract React project
         run: unzip -q wedding-invitation-studio-premium-experience-2-phase7-16-couple2-react-name-inputs.zip -d phase-project
-
       - name: Verify project root
         run: test -f phase-project/p714/project/package.json
-
       - name: Install dependencies
         working-directory: phase-project/p714/project
         run: npm install --no-audit --no-fund
-
       - name: Run tests
         working-directory: phase-project/p714/project
         run: npm test
-
       - name: Build production app
         working-directory: phase-project/p714/project
         run: npm run build
-
       - name: Verify production HTML
         working-directory: phase-project/p714/project
         run: test -s dist/index.html
-```
