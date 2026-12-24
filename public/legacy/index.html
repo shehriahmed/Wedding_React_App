@@ -3415,10 +3415,11 @@ async function verifyOwnerPin(p) {
       'https://ikqvscmbmrpiftuilope.supabase.co/functions/v1/admin-auth',
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_PUBLISHABLE_KEY
-        },
+       headers: {
+  'Content-Type': 'application/json',
+  'apikey': SUPABASE_PUBLISHABLE_KEY,
+  'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+},
         body: JSON.stringify({ password })
       }
     );
