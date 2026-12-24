@@ -3184,35 +3184,46 @@ body.kx-cm .kx-tech{display:none!important}
       rsvpRecords = [];
       appConfig = JSON.parse(JSON.stringify(embeddedDefaults));
       appConfig.adminPin = keepAdmin; if (keepHash) appConfig.ownerPinHash = keepHash;
-      appConfig.clientServiceMode = false; appConfig.clientId = clientId; appConfig.clientPin = ''; appConfig.clientName = '';
-      appConfig.clientPerms = ''; appConfig.clientAccess = { guestLinks: true, viewRsvps: true, exportRsvps: true };
-      sbRefreshStudioAfterLoad();
-      try { switchStudioTab('couple'); } catch (e) {}
-      sbSetStatus('New client draft started. Design the card, then open “5. Clients & Cloud Access” to set Client Name, ID & PIN and Save.', 'ok');
-      showToast('New Client Mode — drafting a client card');
-    }
-    function sbExitWorkspace() {
-      if (clientId === 'default') return;
-      const wasDraft = clientId === SB_DRAFT;
-      if (wasDraft) { try { localStorage.removeItem(LS_CFG()); localStorage.removeItem(LS_RSVP()); } catch (e) {} }
-      sbSwitchScope('default');
-      sbRestoreDefault();
-      sbRefreshStudioAfterLoad();
-    }
-    function sbExitWorkspaceConfirm() {
-      if (window.confirm('Leave this client workspace WITHOUT saving to the cloud?\n(Use “Save & Exit Client” to keep your changes.)')) { sbExitWorkspace(); showToast('Back on your personal card'); }
-    }
-    async function sbSaveAndExitClient() {
-      if (clientId === 'default') return;
-      const ok = await sbSaveClientToCloud();
-      if (!ok) { try { switchStudioTab('cloud'); } catch (e) {} return; }
-      sbExitWorkspace();
-      try { switchStudioTab('cloud'); } catch (e) {}
-      sbRefreshClientList(true);
-      sbSetStatus('Client saved to cloud ✓ — you are back on your personal card.', 'ok');
-      showToast('Client saved — back on your personal card');
+      async function verifyOwnerPin(p) {
+  const password = String(p ?? '').trim();
+  if (!password || password.length > 256) return false;
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/admin-auth`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+        },
+        body: JSON.stringify({ password })
+      }
+    );
+
+    const body = await response.text();
+    let result = null;
+
+    try {
+      result = JSON.parse(body);
+    } catch (_) {}
+
+    if (!response.ok) {
+      console.error(
+        'Admin auth rejected:',
+        response.status,
+        result?.error || 'No error details'
+      );
+      return false;
     }
 
+    return result?.ok === true;
+  } catch (error) {
+    console.error('Admin auth request failed:', error);
+    return false;
+  }
+}
     /* ---- lifecycle ---- */
     async function sbToggleActive(id, activate) {
       if (!activate && !window.confirm(`Deactivate "${id}"?\nTheir Guest Card and Client Portal will show “Temporarily Unavailable” until you activate again.`)) return;
