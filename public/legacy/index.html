@@ -3402,14 +3402,39 @@ body.kx-cm .kx-tech{display:none!important}
       const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('wcard:' + s));
       return Array.from(new Uint8Array(b)).map(v => v.toString(16).padStart(2, '0')).join('');
     }
-    async function verifyOwnerPin(p) {
-      let mp = ''; try { mp = localStorage.getItem(WMP_KEY) || ''; } catch (e) {}
-      if (mp) return p === mp;
-      const plain = String(appConfig.adminPin || embeddedDefaults.adminPin || '').trim();
-      if (plain) return p === plain;
-      const h = appConfig.ownerPinHash || embeddedDefaults.ownerPinHash || '';
-      return h ? (await sha256Hex(p)) === h : p === '1234';
+   
+async function verifyOwnerPin(p) {
+  const password = String(p ?? '').trim();
+
+  if (!password || password.length > 256) {
+    return false;
+  }
+
+  try {
+    const response = await fetch(
+      'https://ikqvscmbmrpiftuilope.supabase.co/functions/v1/admin-auth',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({ password })
+      }
+    );
+
+    if (!response.ok) {
+      console.error('Admin cloud verification failed:', response.status);
+      return false;
     }
+
+    const result = await response.json();
+    return result?.ok === true;
+  } catch (error) {
+    console.error('Admin cloud verification request failed.');
+    return false;
+  }
+}
 
     function resolveModeFromUrl() {
       const params = new URLSearchParams(window.location.search);
