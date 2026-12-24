@@ -3184,23 +3184,44 @@ body.kx-cm .kx-tech{display:none!important}
       rsvpRecords = [];
       appConfig = JSON.parse(JSON.stringify(embeddedDefaults));
       appConfig.adminPin = keepAdmin; if (keepHash) appConfig.ownerPinHash = keepHash;
-      async function verifyOwnerPin(p) {
+     
+async function verifyOwnerPin(p) {
   const password = String(p ?? '').trim();
+
   if (!password || password.length > 256) return false;
 
   try {
-    const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/admin-auth`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_PUBLISHABLE_KEY,
-          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
-        },
-        body: JSON.stringify({ password })
-      }
-    );
+    const savedPassword =
+      localStorage.getItem(WMP_KEY) ||
+      localStorage.getItem(SB_MASTER_KEY) ||
+      '';
+
+    if (savedPassword) {
+      return password === savedPassword;
+    }
+
+    const configuredPassword = String(
+      appConfig.adminPin || embeddedDefaults.adminPin || ''
+    ).trim();
+
+    if (configuredPassword) {
+      return password === configuredPassword;
+    }
+
+    const hash =
+      appConfig.ownerPinHash || embeddedDefaults.ownerPinHash || '';
+
+    if (hash) {
+      return (await sha256Hex(password)) === hash;
+    }
+
+    return password === '1234';
+  } catch (error) {
+    console.error('Local admin password verification failed:', error);
+    return false;
+  }
+}
+
 
     const body = await response.text();
     let result = null;
