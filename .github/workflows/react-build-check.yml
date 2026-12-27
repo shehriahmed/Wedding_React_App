@@ -1,5 +1,5 @@
 
-name: React Build Check
+name: React Build and Preview Deploy
 
 on:
   workflow_dispatch:
@@ -12,6 +12,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: react-preview-pages
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -29,10 +33,10 @@ jobs:
       - name: Verify ZIP exists
         run: test -f wedding-invitation-studio-premium-experience-2-phase7-16-couple2-react-name-inputs.zip
 
-      - name: Extract project ZIP
+      - name: Extract React project
         run: unzip -q wedding-invitation-studio-premium-experience-2-phase7-16-couple2-react-name-inputs.zip -d phase-project
 
-      - name: Verify project root
+      - name: Verify project
         run: test -f phase-project/p714/project/package.json
 
       - name: Install dependencies
@@ -45,4 +49,28 @@ jobs:
 
       - name: Build production bundle
         working-directory: phase-project/p714/project
-        run: npm run build
+        run: npm run build -- --base=/Wedding_React_App/
+
+      - name: Verify production output
+        run: test -f phase-project/p714/project/dist/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: phase-project/p714/project/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy React app to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
