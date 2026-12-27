@@ -39,6 +39,17 @@ jobs:
       - name: Verify project
         run: test -f phase-project/p714/project/package.json
 
+      
+      - name: Inspect React project structure
+        working-directory: phase-project/p714/project
+        run: |
+          echo "=== PACKAGE ==="
+          node -p "JSON.stringify(require('./package.json'), null, 2)"
+          echo "=== SOURCE FILES ==="
+          find src -maxdepth 3 -type f | sort
+          echo "=== PUBLIC FILES ==="
+          find public -maxdepth 3 -type f | sort | head -200
+
       - name: Install dependencies
         working-directory: phase-project/p714/project
         run: npm install --no-audit --no-fund
